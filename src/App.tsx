@@ -203,10 +203,12 @@ export default function App() {
       )}
 
       <header className="bg-emerald-deep text-white">
-        <div className="band mx-auto max-w-[1240px] pb-0">
+        <div className="band mx-auto grid max-w-[1240px] gap-x-8 pb-0 md:grid-cols-[auto_minmax(0,1fr)]">
+          {/* full logo anchors the header on tablets and up */}
+          <img src={BRAND_FULL} alt={t('appName')} className="hidden h-[200px] w-auto self-center md:row-span-2 md:block lg:h-[216px]" />
           <div className="flex items-center gap-3 pt-1">
-            <img src={BRAND} alt="" className="h-12 w-auto" />
-            <span className="text-[24px] font-bold leading-none">{t('appName')}</span>
+            <img src={BRAND} alt="" className="h-12 w-auto md:hidden" />
+            <span className="text-[24px] font-bold leading-none md:hidden">{t('appName')}</span>
             <button
               type="button"
               onClick={() => setDialog('guide')}
@@ -224,17 +226,15 @@ export default function App() {
               {t('langSwitch')}
             </button>
           </div>
-          <div className="mt-6 grid items-end gap-3 md:mt-8 md:grid-cols-[minmax(0,1fr)_auto]">
-            <div>
-              <h1 className="text-[clamp(32px,5vw,48px)] font-bold leading-[1.1] tracking-[-0.02em]">
-                {surah ? (rtl ? `${surah.ar} ${ayahText}` : `${surah.en} ${sel.surah}:${sel.to > sel.from ? `${sel.from}–${sel.to}` : sel.from}`) : t('appName')}
-              </h1>
-              <p className="mt-2 max-w-[60ch] text-[16px] text-white/75">{t('tagline')}</p>
-            </div>
+          <div className="mt-6 md:mt-2">
+            <h1 className="text-[clamp(32px,5vw,48px)] font-bold leading-[1.1] tracking-[-0.02em]">
+              {surah ? (rtl ? `${surah.ar} ${ayahText}` : `${surah.en} ${sel.surah}:${sel.to > sel.from ? `${sel.from}–${sel.to}` : sel.from}`) : t('appName')}
+            </h1>
+            <p className="mt-2 max-w-[60ch] text-[16px] text-white/75">{t('tagline')}</p>
             <button
               type="button"
               onClick={() => setZoom((z) => !z)}
-              className="hidden min-h-11 justify-self-start rounded-full px-4 text-[14px] font-medium text-white/85 ring-1 ring-white/25 hover:bg-white/10 max-lg:inline-block"
+              className="mt-4 hidden min-h-11 rounded-full px-4 text-[14px] font-medium text-white/85 ring-1 ring-white/25 hover:bg-white/10 max-lg:inline-block"
             >
               {zoom ? '−' : '+'} {t('wallPreview')}
             </button>
