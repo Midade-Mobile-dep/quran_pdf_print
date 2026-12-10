@@ -211,8 +211,11 @@ const en: typeof ar = {
 
 export type Lang = 'ar' | 'en';
 
-const saved = (typeof localStorage !== 'undefined' && localStorage.getItem('lang')) as Lang | null;
-const initial: Lang = saved ?? (typeof navigator !== 'undefined' && !navigator.language.startsWith('ar') ? 'en' : 'ar');
+// The site always opens in Arabic; English only after the visitor picks it.
+// (New key: the old 'lang' also held languages guessed from the browser, not chosen.)
+const LANG_KEY = 'ui-lang';
+const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(LANG_KEY) : null;
+const initial: Lang = stored === 'en' ? 'en' : 'ar';
 
 i18n.use(initReactI18next).init({
   resources: { ar: { translation: ar }, en: { translation: en } },
@@ -221,12 +224,13 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
-export function applyLang(lang: Lang) {
+/** Sets the page language; `remember` only when the visitor chose it. */
+export function applyLang(lang: Lang, remember = true) {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  localStorage.setItem('lang', lang);
+  if (remember) localStorage.setItem(LANG_KEY, lang);
 }
-applyLang(initial);
+applyLang(initial, false);
 
 export const numberFmt = (lang: string, n: number, digits = 0) =>
   new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { maximumFractionDigits: digits }).format(n);
