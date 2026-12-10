@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { MARGIN, SHEET_H, SHEET_W, type Layout } from './layout';
+import { MARGIN, type Layout } from './layout';
 import { framePrims, PAPER } from './frames';
 import { glyphInfo } from './quran';
 import type { Design } from './types';
@@ -43,6 +43,7 @@ export async function buildPdf(layout: Layout, design: Design, title: string, la
   const labelImg = label ? await doc.embedPng(label.png) : null;
   const count = layout.sheets.length;
   const markGray = rgb(0.72, 0.72, 0.72);
+  const { w: SHEET_W, h: SHEET_H } = layout.paper;
   const H = SHEET_H * MM;
 
   for (const sheet of layout.sheets) {
@@ -57,7 +58,7 @@ export async function buildPdf(layout: Layout, design: Design, title: string, la
         borderWidth: opts.stroke ? opts.sw : undefined,
       });
 
-    for (const p of framePrims(design.frame, design.frameColor, sheet.index, count)) {
+    for (const p of framePrims(design.frame, design.frameColor, sheet.index, count, layout.paper)) {
       if (p.fill === PAPER) svg(p.d, { fill: '#ffffff' });
       else svg(p.d, p);
     }

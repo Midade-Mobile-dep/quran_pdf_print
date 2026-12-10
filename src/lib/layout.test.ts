@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layout, sheetCountFor, tokenize, VIS_W, type Metrics } from './layout';
+import { layout, PORTRAIT, sheetCountFor, tokenize, VIS_W, type Metrics } from './layout';
 import type { Word } from './types';
 
 const w = (text: string, _adv = 1, end = false, ayah = 1): Word => ({ glyph: text, page: 1, end, text, ayah });
@@ -81,5 +81,41 @@ describe('layout', () => {
     expect(auto.fontSize).toBeGreaterThan(one.fontSize);
     const order = auto.sheets.flatMap((s) => s.glyphs.map((g) => g.word.text));
     expect(order).toEqual(long.map((x) => x.text));
+  });
+});
+
+describe('orientation', () => {
+  it('portrait sheets are narrower, so the same wall takes more of them', () => {
+    expect(PORTRAIT.visW).toBe(194);
+    expect(PORTRAIT.visH).toBe(281);
+    expect(sheetCountFor({ kind: 'wall', widthCm: (PORTRAIT.visW * 5) / 10 }, 20, PORTRAIT)).toBe(5);
+  });
+
+  it('portrait gives larger letters for one word per sheet', () => {
+    const two = [w('a'), w('b')];
+    const land = layout({ words: two, metric, mode: { kind: 'words', perSheet: 1 }, frame, orientation: 'landscape' });
+    const port = layout({ words: two, metric, mode: { kind: 'words', perSheet: 1 }, frame, orientation: 'portrait' });
+    expect(port.paper.orientation).toBe('portrait');
+    expect(port.fontSize).toBeGreaterThan(land.fontSize * 1.1);
+    expect(port.panelW).toBe(2 * PORTRAIT.visW);
+    // each layout reports the other orientation and the gain it would bring
+    expect(land.alt?.orientation).toBe('portrait');
+    expect(land.alt!.gain).toBeCloseTo(port.fontSize / land.fontSize);
+  });
+
+  it('auto picks portrait for short text and landscape for a long line on fixed sheets', () => {
+    const short = layout({ words: [w('a'), w('b')], metric, mode: { kind: 'words', perSheet: 1 }, frame, orientation: 'auto' });
+    expect(short.paper.orientation).toBe('portrait');
+    const long = Array.from({ length: 24 }, (_, i) => w(String(i)));
+    const wide = layout({ words: long, metric, mode: { kind: 'sheets', count: 2 }, frame, lines: 1, orientation: 'auto' });
+    expect(wide.paper.orientation).toBe('landscape');
+  });
+
+  it('keeps the text inside the portrait sheet', () => {
+    const l = layout({ words: ayah, metric, mode: { kind: 'sheets', count: 2 }, frame, orientation: 'portrait' });
+    for (const s of l.sheets) {
+      expect(s.box.x + s.box.w).toBeLessThanOrEqual(PORTRAIT.w);
+      expect(s.box.y + s.box.h).toBeLessThanOrEqual(PORTRAIT.h);
+    }
   });
 });

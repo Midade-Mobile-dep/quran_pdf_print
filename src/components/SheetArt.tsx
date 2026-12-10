@@ -1,14 +1,14 @@
 import { memo } from 'react';
 import { framePrims, PAPER } from '../lib/frames';
-import type { SheetLayout } from '../lib/layout';
+import type { Paper, SheetLayout } from '../lib/layout';
 import { glyphInfo } from '../lib/quran';
 import type { Design } from '../lib/types';
 
-type Props = { sheet: SheetLayout; count: number; design: Design; label?: string; rtl?: boolean };
+type Props = { sheet: SheetLayout; count: number; paper: Paper; design: Design; label?: string; rtl?: boolean };
 
 /** Everything printed on one sheet, in sheet coordinates (mm). Mirrors lib/pdf.ts. */
-export const SheetArt = memo(function SheetArt({ sheet, count, design, label, rtl }: Props) {
-  const prims = framePrims(design.frame, design.frameColor, sheet.index, count);
+export const SheetArt = memo(function SheetArt({ sheet, count, paper, design, label, rtl }: Props) {
+  const prims = framePrims(design.frame, design.frameColor, sheet.index, count, paper);
   const showLabel = label && sheet.index === count - 1;
   return (
     <g>

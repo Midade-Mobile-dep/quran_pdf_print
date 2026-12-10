@@ -44,6 +44,7 @@ export type SplitMode =
   | { kind: 'wall'; widthCm: number }
   | { kind: 'sheets'; count: number };
 
+export type Orientation = 'landscape' | 'portrait';
 export type FrameStyle = 'none' | 'classic' | 'geometric' | 'arabesque' | 'stars';
 
 export type Design = {

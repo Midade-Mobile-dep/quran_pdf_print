@@ -18,13 +18,17 @@ const cases = [
   { name: 'ikhlas', sel: { surah: 112, from: 1, to: 1 }, mode: { kind: 'words', perSheet: 1 }, frame: 'geometric' },
   { name: 'taha', sel: { surah: 20, from: 114, to: 114, wordStart: 13, wordEnd: 17 }, mode: { kind: 'wall', widthCm: 120 }, frame: 'arabesque' },
   { name: 'stars', sel: { surah: 94, from: 5, to: 6 }, mode: { kind: 'sheets', count: 2 }, frame: 'stars' },
-] as const;
+  ...(['classic', 'geometric', 'arabesque', 'stars'] as const).map((frame) => ({
+    name: `portrait-${frame}`, sel: { surah: 1, from: 2, to: 2 }, mode: { kind: 'sheets', count: 3 }, frame, orientation: 'portrait' as const,
+  })),
+  { name: 'portrait-kursi', sel: { surah: 2, from: 255, to: 255 }, mode: { kind: 'sheets', count: 4 }, frame: 'classic', orientation: 'portrait' as const },
+];
 for (const c of cases) {
   const words = trimWords(await selectionWords(c.sel as any), c.sel as any);
   await prepareGlyphs(words);
-  const l = layout({ words, metric: glyphMetrics, mode: c.mode as any, frame: FRAME_GEOMETRY[c.frame], footer: 6 });
+  const l = layout({ words, metric: glyphMetrics, mode: c.mode as any, frame: FRAME_GEOMETRY[c.frame], footer: 6, orientation: 'orientation' in c ? c.orientation : 'landscape' });
   const bytes = await buildPdf(l, { frame: c.frame, frameColor: '#0f5132', inkColor: '#111111', showRef: false }, c.name);
   fs.mkdirSync(path.join(root, '.tmp'), { recursive: true });
   fs.writeFileSync(path.join(root, '.tmp', `${c.name}.pdf`), bytes);
-  console.log(c.name, 'sheets', l.sheets.length, 'font mm', l.fontSize.toFixed(1), 'bytes', bytes.length);
+  console.log(c.name, l.paper.orientation, 'sheets', l.sheets.length, 'font mm', l.fontSize.toFixed(1), 'bytes', bytes.length);
 }

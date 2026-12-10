@@ -1,6 +1,6 @@
-import type { SplitMode, Word } from './types';
+import type { Orientation, SplitMode, Word } from './types';
 
-/** All lengths in millimetres. Sheet = A4 landscape. */
+/** All lengths in millimetres. Sheet = A4; these constants describe it in landscape. */
 export const SHEET_W = 297;
 export const SHEET_H = 210;
 /** Unprintable/trim margin on every side; the visible panel is what remains after trimming. */
@@ -8,6 +8,18 @@ export const MARGIN = 8;
 export const VIS_W = SHEET_W - 2 * MARGIN; // 281
 export const VIS_H = SHEET_H - 2 * MARGIN; // 194
 export const MAX_SHEETS = 40;
+
+/** Sheet geometry for one orientation, in mm. */
+export type Paper = { orientation: Orientation; w: number; h: number; visW: number; visH: number };
+
+export function paperFor(o: Orientation): Paper {
+  const [w, h] = o === 'portrait' ? [SHEET_H, SHEET_W] : [SHEET_W, SHEET_H];
+  return { orientation: o, w, h, visW: w - 2 * MARGIN, visH: h - 2 * MARGIN };
+}
+export const LANDSCAPE = paperFor('landscape');
+export const PORTRAIT = paperFor('portrait');
+/** Auto picks portrait only when its letters are at least this much larger. */
+export const PORTRAIT_GAIN = 1.1;
 
 /** In em (font units / upm). minX/maxX: horizontal ink extent, which may overhang the advance (e.g. the tail of ر). */
 export type Metrics = { adv: number; minY: number; maxY: number; minX?: number; maxX?: number };
@@ -42,6 +54,9 @@ export type Layout = {
   /** finished panel after trimming side margins, in mm */
   panelW: number;
   panelH: number;
+  paper: Paper;
+  /** the other orientation and how much larger (>1) or smaller its letters would be */
+  alt?: { orientation: Orientation; gain: number };
 };
 
 /** Gap between words, in em. */
@@ -69,10 +84,10 @@ export function tokenize(words: Word[], metric: (w: Word) => Metrics): Token[] {
   return tokens;
 }
 
-export function sheetCountFor(mode: SplitMode, tokenCount: number): number {
+export function sheetCountFor(mode: SplitMode, tokenCount: number, paper: Paper = LANDSCAPE): number {
   let n: number;
   if (mode.kind === 'words') n = Math.ceil(tokenCount / Math.max(1, mode.perSheet));
-  else if (mode.kind === 'wall') n = Math.round((mode.widthCm * 10) / VIS_W);
+  else if (mode.kind === 'wall') n = Math.round((mode.widthCm * 10) / paper.visW);
   else n = mode.count;
   return Math.max(1, Math.min(n, tokenCount, MAX_SHEETS));
 }
@@ -134,20 +149,23 @@ export type LayoutInput = {
   lines?: number | 'auto';
   /** extra space reserved at the bottom of the text box (for the reference label) */
   footer?: number;
+  orientation?: Orientation | 'auto';
 };
 
 /** Text box of a sheet in sheet coordinates. Sheet 0 is the rightmost (end cap on its right). */
-export function textBox(index: number, count: number, frame: FrameGeometry, footer = 0) {
+export function textBox(index: number, count: number, frame: FrameGeometry, footer = 0, paper: Paper = LANDSCAPE) {
   const rightEdge = index === 0;
   const leftEdge = index === count - 1;
   const x0 = MARGIN + (leftEdge ? frame.cap : 0) + TEXT_PAD;
-  const x1 = SHEET_W - MARGIN - (rightEdge ? frame.cap : 0) - TEXT_PAD;
+  const x1 = paper.w - MARGIN - (rightEdge ? frame.cap : 0) - TEXT_PAD;
   const y0 = MARGIN + frame.band + TEXT_PAD;
-  const y1 = SHEET_H - MARGIN - frame.band - TEXT_PAD - footer;
+  const y1 = paper.h - MARGIN - frame.band - TEXT_PAD - footer;
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
 export const MAX_LINES = 4;
+/** A portrait sheet is tall enough for more lines, like a page of the mushaf. */
+export const MAX_LINES_PORTRAIT = 6;
 /** How much smaller letters may get to avoid splitting an ayah across sheets. */
 const AYAH_BREAK_PENALTY = 1.25;
 /** Vertical distance between lines as a fraction of the glyph extent. */
@@ -177,11 +195,28 @@ function plan(tokens: Token[], count: number, lines: number, boxes: ReturnType<t
 }
 
 export function layout(input: LayoutInput): Layout {
+  const o = input.orientation ?? 'landscape';
+  if (o !== 'auto') {
+    const main = layoutFor(input, paperFor(o));
+    const other = layoutFor(input, o === 'portrait' ? LANDSCAPE : PORTRAIT);
+    return withAlt(main, other);
+  }
+  const land = layoutFor(input, LANDSCAPE);
+  const port = layoutFor(input, PORTRAIT);
+  return port.fontSize > land.fontSize * PORTRAIT_GAIN ? withAlt(port, land) : withAlt(land, port);
+}
+
+function withAlt(main: Layout, other: Layout): Layout {
+  if (!main.fontSize || !other.fontSize) return main;
+  return { ...main, alt: { orientation: other.paper.orientation, gain: other.fontSize / main.fontSize } };
+}
+
+function layoutFor(input: LayoutInput, paper: Paper): Layout {
   const { words, metric, mode, frame, footer = 0, lines = 'auto' } = input;
   const tokens = tokenize(words, metric);
-  if (tokens.length === 0) return { sheets: [], fontSize: 0, lines: 1, panelW: 0, panelH: VIS_H };
-  const count = sheetCountFor(mode, tokens.length);
-  const boxes = Array.from({ length: count }, (_, i) => textBox(i, count, frame, footer));
+  if (tokens.length === 0) return { sheets: [], fontSize: 0, lines: 1, panelW: 0, panelH: paper.visH, paper };
+  const count = sheetCountFor(mode, tokens.length, paper);
+  const boxes = Array.from({ length: count }, (_, i) => textBox(i, count, frame, footer, paper));
 
   // Vertical extent shared by all glyphs so baselines line up across sheets.
   let minY = Infinity;
@@ -194,7 +229,8 @@ export function layout(input: LayoutInput): Layout {
   const heightEm = maxY - minY;
 
   let best: Plan | null = null;
-  const tries = lines === 'auto' ? Array.from({ length: MAX_LINES }, (_, i) => i + 1) : [Math.max(1, lines)];
+  const maxLines = paper.orientation === 'portrait' ? MAX_LINES_PORTRAIT : MAX_LINES;
+  const tries = lines === 'auto' ? Array.from({ length: maxLines }, (_, i) => i + 1) : [Math.max(1, lines)];
   for (const L of tries) {
     const p = plan(tokens, count, Math.min(L, Math.floor(tokens.length / count)) || 1, boxes, heightEm);
     // a new line must enlarge the letters noticeably to be worth it
@@ -229,5 +265,5 @@ export function layout(input: LayoutInput): Layout {
     return { index: s, glyphs, box };
   });
 
-  return { sheets, fontSize, lines: L, panelW: count * VIS_W, panelH: VIS_H };
+  return { sheets, fontSize, lines: L, panelW: count * paper.visW, panelH: paper.visH, paper };
 }

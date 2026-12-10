@@ -8,7 +8,7 @@ import { Step } from './components/ui';
 import { SheetThumb, WallPreview } from './components/WallPreview';
 import { applyLang, numberFmt, type Lang } from './i18n';
 import { FRAME_GEOMETRY } from './lib/frames';
-import { layout as computeLayout, VIS_W } from './lib/layout';
+import { layout as computeLayout } from './lib/layout';
 import { glyphMetrics, loadSurahs, pendingFontPages, prepareGlyphs, selectionWords, trimWords } from './lib/quran';
 import { trackExport } from './lib/stats';
 import type { Design, Selection, Surah, Word } from './lib/types';
@@ -18,7 +18,7 @@ type Settings = { sel: Selection; split: SplitSettings; design: Design };
 const DEFAULTS: Settings = {
   // Yunus 10:57, «قد جاءتكم موعظة من ربكم وشفاء لما في الصدور»
   sel: { surah: 10, from: 57, to: 57, wordStart: 2, wordEnd: 10 },
-  split: { kind: 'wall', perSheet: 2, wallCm: 120, sheets: 4, lines: 'auto' },
+  split: { kind: 'wall', perSheet: 2, wallCm: 120, sheets: 4, lines: 'auto', orientation: 'auto' },
   design: { frame: 'classic', frameColor: '#0f5132', inkColor: '#111111', showRef: true },
 };
 const STORE = 'settings-v3'; // bumped so visitors start on the new default ayah
@@ -32,7 +32,9 @@ function loadSettings(): Settings {
     const s = JSON.parse(localStorage.getItem(STORE) ?? '');
     const design = { ...DEFAULTS.design, ...s.design };
     if (!(design.frame in FRAME_GEOMETRY)) design.frame = DEFAULTS.design.frame; // a style that no longer exists
-    return { sel: { ...DEFAULTS.sel, ...s.sel }, split: { ...DEFAULTS.split, ...s.split }, design };
+    const split = { ...DEFAULTS.split, ...s.split };
+    if (!['auto', 'landscape', 'portrait'].includes(split.orientation)) split.orientation = DEFAULTS.split.orientation;
+    return { sel: { ...DEFAULTS.sel, ...s.sel }, split, design };
   } catch {
     return DEFAULTS;
   }
@@ -98,6 +100,7 @@ export default function App() {
         mode: toMode(split),
         frame: FRAME_GEOMETRY[design.frame],
         lines: split.lines,
+        orientation: split.orientation,
         footer: design.showRef ? 7 : 0,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,7 +117,7 @@ export default function App() {
   const label = design.showRef ? refLabel : undefined;
 
   const n = layout.sheets.length;
-  const panelCm = { w: (n * VIS_W) / 10, h: layout.panelH / 10 };
+  const panelCm = { w: layout.panelW / 10, h: layout.panelH / 10 };
   const wallMm = split.kind === 'wall' ? split.wallCm * 10 : undefined;
 
   const download = async () => {
@@ -291,10 +294,10 @@ export default function App() {
             </div>
           </Step>
           <Step n={num(2)} title={t('step2')}>
-            <SplitControls value={split} onChange={(s) => setSettings((x) => ({ ...x, split: s }))} />
+            <SplitControls value={split} layout={ready ? layout : undefined} onChange={(s) => setSettings((x) => ({ ...x, split: s }))} />
           </Step>
           <Step n={num(3)} title={t('step3')}>
-            <DesignControls value={design} onChange={(d) => setSettings((x) => ({ ...x, design: d }))} />
+            <DesignControls value={design} paper={layout.paper} onChange={(d) => setSettings((x) => ({ ...x, design: d }))} />
           </Step>
         </div>
 
@@ -307,7 +310,7 @@ export default function App() {
               <span className="text-[13px] font-normal text-muted">{t('rightToLeft')}</span>
             </h2>
             {ready && (
-              <div dir="rtl" className="grid max-h-[46vh] grid-cols-2 gap-3 overflow-y-auto pe-1">
+              <div dir="rtl" className={`grid max-h-[46vh] gap-3 overflow-y-auto pe-1 ${layout.paper.orientation === 'portrait' ? 'grid-cols-3' : 'grid-cols-2'}`}>
                 {layout.sheets.map((s) => (
                   <SheetThumb key={s.index} layout={layout} index={s.index} design={design} label={label} rtl={rtl} caption={t('sheetN', { n: num(s.index + 1) })} />
                 ))}

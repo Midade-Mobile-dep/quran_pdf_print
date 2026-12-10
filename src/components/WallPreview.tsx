@@ -1,4 +1,4 @@
-import { MARGIN, SHEET_H, VIS_H, VIS_W, type Layout } from '../lib/layout';
+import { MARGIN, type Layout } from '../lib/layout';
 import type { Design } from '../lib/types';
 import { SheetArt } from './SheetArt';
 
@@ -17,12 +17,16 @@ type Props = {
 /** The finished panel on a wall, drawn to true scale. Sheets run right-to-left. */
 export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight, dims }: Props) {
   const n = layout.sheets.length;
+  const { paper } = layout;
+  const VIS_W = paper.visW, VIS_H = paper.visH;
   const panelW = Math.max(layout.panelW, VIS_W);
   const side = compact ? panelW * 0.04 : tight ? Math.max(90, panelW * 0.08) : Math.max(160, panelW * 0.1);
   const W = Math.max(tight ? 0 : (wallMm ?? 0), panelW + side * 2);
-  const fs = Math.max(18, W / (tight ? 25 : 48)); // dimension label size, in wall millimetres
+  // wall below the panel; sized from the landscape height so a tall portrait panel isn't pushed down
+  const floor = Math.min(VIS_H, 194);
+  const fs = Math.max(18, W / (tight ? 25 : 48), tight ? 0 : (VIS_H + floor) / 22); // dimension label size, in wall millimetres
   const top = compact ? 40 : Math.max(tight ? 90 : 110, fs * 2.8);
-  const bottom = compact ? 40 : Math.max(tight ? 60 : 110, VIS_H * (tight ? 0.3 : 0.55));
+  const bottom = compact ? 40 : Math.max(tight ? 60 : 110, floor * (tight ? 0.3 : 0.55));
   const H = VIS_H + top + bottom;
   const px = (W - panelW) / 2;
   const sw = Math.max(1.4, W / 900); // dimension line width
@@ -57,8 +61,8 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
           return (
             <g key={s.index} transform={`translate(${x - MARGIN} ${top - MARGIN})`}>
               <g clipPath="url(#vis)">
-                <rect x={MARGIN} y={MARGIN} width={VIS_W} height={SHEET_H - 2 * MARGIN} fill="#fff" />
-                <SheetArt sheet={s} count={n} design={design} label={label} rtl={rtl} />
+                <rect x={MARGIN} y={MARGIN} width={VIS_W} height={VIS_H} fill="#fff" />
+                <SheetArt sheet={s} count={n} paper={paper} design={design} label={label} rtl={rtl} />
               </g>
               {s.index > 0 && (
                 <line x1={MARGIN + VIS_W} y1={MARGIN} x2={MARGIN + VIS_W} y2={MARGIN + VIS_H} stroke="#000" strokeOpacity={0.07} strokeWidth={0.8} />
@@ -141,11 +145,12 @@ export function SheetThumb({ layout, index, design, label, rtl, caption }: {
 }) {
   const s = layout.sheets[index];
   const n = layout.sheets.length;
+  const { paper } = layout;
   return (
     <figure className="min-w-0">
-      <svg viewBox="0 0 297 210" className="block w-full rounded-[3px] bg-white shadow-[0_1px_0_rgba(0,0,0,.08),0_0_0_1px_rgba(0,0,0,.08)]">
-        <rect x={MARGIN} y={MARGIN} width={VIS_W} height={VIS_H} fill="none" stroke="#bbb" strokeWidth={0.6} strokeDasharray="3 3" />
-        <SheetArt sheet={s} count={n} design={design} label={label} rtl={rtl} />
+      <svg viewBox={`0 0 ${paper.w} ${paper.h}`} className="block w-full rounded-[3px] bg-white shadow-[0_1px_0_rgba(0,0,0,.08),0_0_0_1px_rgba(0,0,0,.08)]">
+        <rect x={MARGIN} y={MARGIN} width={paper.visW} height={paper.visH} fill="none" stroke="#bbb" strokeWidth={0.6} strokeDasharray="3 3" />
+        <SheetArt sheet={s} count={n} paper={paper} design={design} label={label} rtl={rtl} />
       </svg>
       <figcaption className="mt-1.5 text-center text-[13px] text-muted tabular-nums">{caption}</figcaption>
     </figure>

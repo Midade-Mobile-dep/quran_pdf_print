@@ -1,4 +1,4 @@
-import { MARGIN, SHEET_H, SHEET_W, VIS_W, type FrameGeometry } from './layout';
+import { LANDSCAPE, MARGIN, type FrameGeometry, type Paper } from './layout';
 import type { FrameStyle } from './types';
 
 /** A vector primitive in sheet coordinates (mm, y-down). Shared by the SVG preview and the PDF. */
@@ -64,15 +64,18 @@ function leaf(cx: number, cy: number, len: number, wid: number, a: number): stri
 
 // ---- frame builder -------------------------------------------------------
 
-type Ctx = { color: string; prims: Prim[] };
+type Ctx = { color: string; prims: Prim[]; visW: number };
 const fill = (c: Ctx, d: string, color = c.color) => c.prims.push({ d, fill: color });
 const stroke = (c: Ctx, d: string, sw: number, color = c.color) => c.prims.push({ d, stroke: color, sw });
 
 /** Tile width that divides the visible sheet width, so the pattern joins seamlessly. */
-function tileFor(target: number) {
-  const k = Math.max(1, Math.round(VIS_W / target));
-  return VIS_W / k;
+function tileFor(c: Ctx, target: number) {
+  const k = Math.max(1, Math.round(c.visW / target));
+  return c.visW / k;
 }
+
+/** Ornament count for an end cap, scaled from the landscape design to the cap's length. */
+const capCount = (base: number, len: number) => Math.max(base, Math.round((base * len) / 168));
 
 type Style = {
   /** horizontal band between x0 and x1, occupying y..y+h (top band if `top`) */
@@ -96,7 +99,7 @@ const classic: Style = {
     const i = top ? y + h - 1.6 : y + 1.6; // inner line
     stroke(c, line(x0, o, x1, o), 1.4);
     stroke(c, line(x0, i, x1, i), 0.45);
-    const t = tileFor(12);
+    const t = tileFor(c, 12);
     const mid = (o + i) / 2;
     for (const cx of tiles(x0, x1, t, MARGIN)) {
       fill(c, diamond(cx, mid, 2.6, 3.2));
@@ -112,7 +115,7 @@ const classic: Style = {
     fill(c, star(cx, cy, 6, 3.4, 8), GOLD);
     fill(c, circle(cx, cy, 1.6), c.color);
     for (const dy of [-1, 1]) {
-      for (let k = 1; k <= 4; k++) fill(c, diamond(cx, cy + dy * (8 + k * 9), 2.2, 2.8));
+      for (let k = 1, n = capCount(4, y1 - y0); k <= n; k++) fill(c, diamond(cx, cy + dy * (8 + k * 9), 2.2, 2.8));
     }
   },
   corner(c, x, y, w, h) {
@@ -127,7 +130,7 @@ const geometric: Style = {
     fill(c, rect(x0, y, x1 - x0, h));
     const edge = top ? y + h + 1.2 : y - 1.2;
     stroke(c, line(x0, edge, x1, edge), 0.5, GOLD);
-    const t = tileFor(15);
+    const t = tileFor(c, 15);
     const cy = y + h / 2;
     for (const cx of tiles(x0, x1, t, MARGIN)) {
       fill(c, star(cx, cy, h * 0.36, h * 0.24, 8, -Math.PI / 2 + Math.PI / 8), PAPER);
@@ -158,7 +161,7 @@ const arabesque: Style = {
   band(c, x0, x1, y, h, top) {
     const o = top ? y + 0.8 : y + h - 0.8;
     stroke(c, line(x0, o, x1, o), 0.9);
-    const t = tileFor(16);
+    const t = tileFor(c, 16);
     const cy = y + h / 2 + (top ? 0.5 : -0.5);
     const amp = h * 0.24;
     // one S-curve per tile; continuous across sheets because tiles divide the width
@@ -182,7 +185,7 @@ const arabesque: Style = {
     fill(c, circle(cx, cy, 1.8), PAPER);
     fill(c, circle(cx, cy, 1.1));
     for (const dy of [-1, 1]) {
-      for (let k = 1; k <= 3; k++) {
+      for (let k = 1, n = capCount(3, y1 - y0); k <= n; k++) {
         const yy = cy + dy * (14 + k * 12);
         fill(c, leaf(cx, yy, 5, 1.8, dy < 0 ? -Math.PI / 2 : Math.PI / 2), GOLD);
         fill(c, circle(cx, yy, 0.9));
@@ -199,7 +202,7 @@ const arabesque: Style = {
 /** Playful frame for children's rooms: stars, crescents and dots. */
 const stars: Style = {
   band(c, x0, x1, y, h, top) {
-    const t = tileFor(18);
+    const t = tileFor(c, 18);
     const cy = y + h / 2;
     const dotY = top ? y + h - 1 : y + 1;
     for (let x = x0 + 1.5; x < x1; x += 3) fill(c, circle(x, dotY, 0.45));
@@ -234,12 +237,12 @@ const stars: Style = {
 const STYLES: Record<Exclude<FrameStyle, 'none'>, Style> = { classic, geometric, arabesque, stars };
 
 /** Frame primitives for sheet `index` of `count` (index 0 = rightmost on the wall). */
-export function framePrims(style: FrameStyle, color: string, index: number, count: number): Prim[] {
+export function framePrims(style: FrameStyle, color: string, index: number, count: number, paper: Paper = LANDSCAPE): Prim[] {
   if (style === 'none') return [];
   const s = STYLES[style];
   const { band, cap } = FRAME_GEOMETRY[style];
-  const c: Ctx = { color, prims: [] };
-  const L = MARGIN, R = SHEET_W - MARGIN, T = MARGIN, B = SHEET_H - MARGIN;
+  const c: Ctx = { color, prims: [], visW: paper.visW };
+  const L = MARGIN, R = paper.w - MARGIN, T = MARGIN, B = paper.h - MARGIN;
   const rightEdge = index === 0;
   const leftEdge = index === count - 1;
   const x0 = leftEdge ? L + cap : L;
