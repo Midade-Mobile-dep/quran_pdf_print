@@ -30,8 +30,10 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
   // wall below the panel; sized from the landscape height so a tall portrait panel isn't pushed down
   const floor = Math.min(VIS_H, 194);
   const fs = Math.max(18, W / (tight ? 25 : 48), tight ? 0 : (VIS_H + floor) / 22); // dimension label size, in wall millimetres
-  const top = compact ? 40 : Math.max(tight ? 90 : 110, fs * 2.8);
-  const bottom = compact ? 40 : Math.max(tight ? 60 : 110, floor * (tight ? 0.3 : 0.55));
+  // On wide screens the orientation switch floats over the top-left of the wall (~70px tall);
+  // the preview is about W/1200 mm per px there, so keep the width line clear of it.
+  const top = compact ? 40 : Math.max(tight ? 90 : 110, fs * 2.8, tight ? 0 : W * 0.06 + fs * 1.6);
+  const bottom = compact ? 40 : Math.max(tight ? 60 : 90, floor * (tight ? 0.3 : 0.45), tight ? 0 : W * 0.035);
   const H = VIS_H + top + bottom;
   const px = (W - panelW) / 2;
   const sw = Math.max(1.4, W / 900); // dimension line width
