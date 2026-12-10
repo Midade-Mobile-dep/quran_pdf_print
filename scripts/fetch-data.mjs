@@ -1,5 +1,6 @@
 // One-time data fetch: Quran word data (QPC V2 glyph codes) + per-page QPC V2 fonts.
 // Usage: node scripts/fetch-data.mjs [--skip-fonts]
+// Also builds public/data/search.json: per ayah the imlaei (modern spelling) words, aligned 1:1 with the mushaf words.
 // Text & glyph data: Quran.com API v4. Fonts: King Fahd Glorious Quran Printing Complex (QPC V2), via Quran.com CDN.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -68,6 +69,27 @@ async function fetchChapter(id, versesCount) {
   return verses;
 }
 
+// Search index: [surah, ayah, "word|word|..."] with imlaei words in mushaf word order (ayah-end marker excluded).
+async function buildSearch(chapters) {
+  const file = path.join(DATA_DIR, 'search.json');
+  try { await fs.access(file); return; } catch {}
+  const rows = [];
+  await pool(chapters, 6, async (c) => {
+    const perPage = 50;
+    for (let page = 1; (page - 1) * perPage < c.verses; page++) {
+      const j = await getJson(`${API}/verses/by_chapter/${c.id}?words=true&word_fields=text_imlaei&per_page=${perPage}&page=${page}`);
+      for (const v of j.verses) {
+        const words = v.words.filter((w) => w.char_type_name !== 'end').map((w) => w.text_imlaei.replaceAll('|', ' '));
+        rows.push([c.id, v.verse_number, words.join('|')]);
+      }
+    }
+  });
+  rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (rows.length !== 6236) throw new Error(`search index has ${rows.length} ayat`);
+  await fs.writeFile(file, JSON.stringify(rows));
+  console.log('search index:', rows.length, 'ayat');
+}
+
 async function main() {
   await fs.mkdir(path.join(DATA_DIR, 'surahs'), { recursive: true });
   const chapters = await fetchChapters();
@@ -83,6 +105,8 @@ async function main() {
     done++;
     if (done % 10 === 0) console.log(`surahs ${done}/114`);
   });
+
+  await buildSearch(chapters);
 
   if (skipFonts) return;
   await fs.mkdir(FONT_DIR, { recursive: true });

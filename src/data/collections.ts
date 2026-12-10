@@ -63,3 +63,12 @@ export const COLLECTIONS: Collection[] = [
     ],
   },
 ];
+
+/** Well-known names people search for, beyond the curated lists. */
+export const ALIASES: { sel: Selection; ar: string; en: string; names: string[] }[] = [
+  { sel: { surah: 2, from: 255, to: 255 }, ar: 'آية الكرسي', en: 'Ayat al-Kursi', names: ['آية الكرسي', 'Ayat al-Kursi', 'Ayatul Kursi'] },
+  { sel: { surah: 2, from: 285, to: 286 }, ar: 'خواتيم سورة البقرة', en: 'Last two ayat of Al-Baqarah', names: ['خواتيم البقرة', 'خواتيم سورة البقرة', 'آخر البقرة', 'Amana ar-Rasul'] },
+  { sel: { surah: 1, from: 1, to: 7 }, ar: 'سورة الفاتحة كاملة', en: 'Al-Fatihah (whole)', names: ['الفاتحة كاملة', 'أم الكتاب', 'السبع المثاني'] },
+  { sel: { surah: 1, from: 1, to: 1 }, ar: 'البسملة', en: 'Basmala', names: ['البسملة', 'بسم الله الرحمن الرحيم', 'Bismillah'] },
+  { sel: { surah: 59, from: 22, to: 24 }, ar: 'خواتيم سورة الحشر', en: 'Last ayat of Al-Hashr', names: ['خواتيم الحشر', 'آخر الحشر'] },
+];

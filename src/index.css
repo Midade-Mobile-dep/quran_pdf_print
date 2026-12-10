@@ -104,6 +104,7 @@ body {
   }
 }
 
+@layer components {
 .field {
   width: 100%;
   min-height: 48px;
@@ -185,6 +186,7 @@ body {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
   border-radius: 8px;
+}
 }
 
 .panel-fade {

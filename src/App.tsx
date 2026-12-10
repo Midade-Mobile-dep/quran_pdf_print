@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AyahPicker } from './components/AyahPicker';
 import { Collections } from './components/Collections';
+import { SearchBox } from './components/SearchBox';
 import { DesignControls, SplitControls, toMode, type SplitSettings } from './components/Controls';
 import { Step } from './components/ui';
 import { SheetThumb, WallPreview } from './components/WallPreview';
@@ -283,6 +284,7 @@ export default function App() {
         <div className="grid min-w-0 gap-6">
           <Step n={num(1)} title={t('step1')}>
             <div className="grid gap-7">
+              {surahs.length > 0 && <SearchBox surahs={surahs} onPick={setSel} />}
               <Collections sel={sel} onPick={setSel} surahs={surahs} />
               {surahs.length > 0 && <AyahPicker surahs={surahs} sel={sel} onChange={setSel} words={words} />}
             </div>
