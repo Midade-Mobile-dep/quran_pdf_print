@@ -153,7 +153,7 @@ const en: typeof ar = {
   close: 'Got it',
   ayahShort: 'Ayah',
   refLabel: 'Surah {{surah}} · {{ayah}}',
-  footer: 'Text and script: Madinah Mushaf, King Fahd Glorious Quran Printing Complex, via Quran.com.',
+  footer: 'Text and script: Madinah Mushaf, King Fahd Glorious Quran Printing Complex, via Quran.com. English meanings: Saheeh International, via the Noble Quran Encyclopedia (quranenc.com).',
   maxAyahs: 'You can choose up to {{n}} ayat per panel.',
   sheetN: 'Sheet {{n}}',
   rightToLeft: 'Ordered from the right',
