@@ -3,8 +3,8 @@
    PICTURE the live wall preview, drawn to scale with the real glyphs, across the top of the first screen
    COLOUR  deep emerald field, white paper, gold accent for actions and ornament; night is the same in dark green
    TYPE    IBM Plex Sans Arabic + IBM Plex Sans for the UI; KFGQPC mushaf glyphs for the ayat only
-   LAYOUT  (Ayati design) emerald navbar; title; controls panel beside a large wall preview card;
-           ideas gallery below. phone: preview, steps, slim sticky preview and a fixed download bar */
+   LAYOUT  laptop: emerald band with title + wall, then steps beside a sticky sheets/download panel;
+           phone: title, wall, steps, with a slim sticky preview on top and a fixed download bar */
 @import 'tailwindcss';
 
 @theme inline {
@@ -23,21 +23,19 @@
 :root {
   color-scheme: light;
   --font-ui: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
-  --ground: #f6f5f1;
+  --ground: #f3f6f4;
   --surface: #ffffff;
   --ink: #0d1f18;
   --muted: #56675f;
   --line: #dde5e0;
   --emerald: #0f6b4a;
-  --emerald-deep: #0b4a37;
+  --emerald-deep: #06402c;
   --emerald-ink: #0b5c3f;
   --gold: #d2a94a;
-  --wall: #eeece7;
-  --wall-fleck: #e6e3dc;
-  --wall-ink: #4a4740;
-  --skirting: #f7f6f3;
-  --floor: #c8a37a;
-  --floor-line: #b48d63;
+  --wall: #ece6dc;
+  --wall-fleck: #e2dbcf;
+  --wall-ink: #4a4438;
+  --skirting: #ddd5c8;
 }
 :root[lang='en'] {
   --font-ui: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -54,12 +52,10 @@
     --emerald-deep: #041f16;
     --emerald-ink: #6fd3a6;
     --gold: #d9b45a;
-    --wall: #dcd9d2;
-    --wall-fleck: #d2cec6;
-    --wall-ink: #3d3a33;
-    --skirting: #e8e5df;
-    --floor: #a8865f;
-    --floor-line: #94734f;
+    --wall: #d9d2c6;
+    --wall-fleck: #cec6b8;
+    --wall-ink: #3d382e;
+    --skirting: #c6bdae;
   }
 }
 :root[data-theme='dark'] {
@@ -73,12 +69,10 @@
   --emerald-deep: #041f16;
   --emerald-ink: #6fd3a6;
   --gold: #d9b45a;
-  --wall: #dcd9d2;
-  --wall-fleck: #d2cec6;
-  --wall-ink: #3d3a33;
-  --skirting: #e8e5df;
-  --floor: #a8865f;
-  --floor-line: #94734f;
+  --wall: #d9d2c6;
+  --wall-fleck: #cec6b8;
+  --wall-ink: #3d382e;
+  --skirting: #c6bdae;
 }
 
 * {
