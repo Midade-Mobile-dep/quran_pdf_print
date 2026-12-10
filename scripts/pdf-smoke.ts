@@ -21,6 +21,11 @@ const cases = [
   ...(['classic', 'geometric', 'arabesque', 'stars'] as const).map((frame) => ({
     name: `portrait-${frame}`, sel: { surah: 1, from: 2, to: 2 }, mode: { kind: 'sheets', count: 3 }, frame, orientation: 'portrait' as const,
   })),
+  // words made of several glyphs: hizb marker (dropped), pause marks, two words in one glyph run
+  { name: 'hijr49', sel: { surah: 15, from: 49, to: 49 }, mode: { kind: 'sheets', count: 2 }, frame: 'classic' },
+  { name: 'nur35', sel: { surah: 24, from: 35, to: 35, wordStart: 0, wordEnd: 3 }, mode: { kind: 'sheets', count: 2 }, frame: 'classic' },
+  { name: 'anfal6', sel: { surah: 8, from: 6, to: 6 }, mode: { kind: 'sheets', count: 3 }, frame: 'classic' },
+  { name: 'baqarah2', sel: { surah: 2, from: 2, to: 2 }, mode: { kind: 'sheets', count: 2 }, frame: 'classic' },
   { name: 'portrait-kursi', sel: { surah: 2, from: 255, to: 255 }, mode: { kind: 'sheets', count: 4 }, frame: 'classic', orientation: 'portrait' as const },
 ];
 for (const c of cases) {
