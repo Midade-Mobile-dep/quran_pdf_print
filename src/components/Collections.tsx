@@ -37,7 +37,7 @@ export function Collections({ sel, onPick, surahs }: { sel: Selection; onPick: (
         {col.items.map((it) => {
           const active = same(it.sel, sel);
           const s = surahs.find((x) => x.id === it.sel.surah);
-          const ref = `${s ? (lang === 'ar' ? s.ar : s.en) : ''} ${num(it.sel.surah)}:${num(it.sel.from)}${it.sel.to > it.sel.from ? `–${num(it.sel.to)}` : ''}`;
+          const ref = `${s ? (lang === 'ar' ? s.ar : s.en) : ''} ${num(it.sel.from)}${it.sel.to > it.sel.from ? `–${num(it.sel.to)}` : ''}`;
           return (
             <button
               key={it.en}
