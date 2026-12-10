@@ -33,6 +33,7 @@ export const COLLECTIONS: Collection[] = [
     ar: 'ذكر وتحصين',
     en: 'Remembrance',
     items: [
+      { sel: { surah: 10, from: 57, to: 57, wordStart: 2, wordEnd: 10 }, ar: 'موعظة من ربكم وشفاء لما في الصدور', en: 'Guidance from your Lord, a healing for hearts' },
       { sel: { surah: 2, from: 255, to: 255 }, ar: 'آية الكرسي', en: 'Ayat al-Kursi' },
       { sel: { surah: 13, from: 28, to: 28, wordStart: 6, wordEnd: 11 }, ar: 'ألا بذكر الله تطمئن القلوب', en: 'In the remembrance of Allah hearts find rest' },
       { sel: { surah: 2, from: 152, to: 152, wordStart: 0, wordEnd: 1 }, ar: 'فاذكروني أذكركم', en: 'Remember Me; I will remember you' },
