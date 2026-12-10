@@ -113,7 +113,6 @@ export default function App() {
 
   const n = layout.sheets.length;
   const panelCm = { w: (n * VIS_W) / 10, h: layout.panelH / 10 };
-  const letterCm = (layout.fontSize * 0.8) / 10; // approx. alif height
   const wallMm = split.kind === 'wall' ? split.wallCm * 10 : undefined;
 
   const download = async () => {
@@ -166,10 +165,9 @@ export default function App() {
 
   const sheetsText = t('sheetsN', { count: n }).replace(String(n), num(n));
   const summary = (
-    <dl className="grid grid-cols-3 gap-3">
+    <dl className="grid grid-cols-2 gap-3">
       <Fact k={t('paper')} v={sheetsText} />
       <Fact k={t('panelSize')} v={`${num(panelCm.w)} × ${num(panelCm.h)} ${t('cm')}`} />
-      <Fact k={t('letterHeight')} v={`≈ ${num(letterCm, 1)} ${t('cm')}`} />
     </dl>
   );
 
