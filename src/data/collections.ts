@@ -176,7 +176,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: 'study',
-    ar: 'المذاكرة',
+    ar: 'طلب العلم',
     en: 'Study',
     items: [
       { sel: { surah: 96, from: 1, to: 1 }, ar: 'اقرأ باسم ربك الذي خلق', en: 'Recite in the name of your Lord who created.' },

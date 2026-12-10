@@ -18,6 +18,7 @@ export function AyahPicker({ surahs, sel, onChange, words }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const num = (n: number) => numberFmt(lang, n);
+  const partText = (n: number) => t('partSelected', { count: n }).replace(String(n), num(n));
   const surah = surahs.find((s) => s.id === sel.surah);
   const verses = surah?.verses ?? 1;
   const [anchor, setAnchor] = useState<number | null>(null);
@@ -104,7 +105,7 @@ export function AyahPicker({ surahs, sel, onChange, words }: Props) {
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[14px] font-medium text-muted">
-            {trimmed && words ? t('partSelected', { count: num(words.slice(start, end + 1).filter((w) => !w.end).length) }) : t('words')}
+            {trimmed && words ? partText(words.slice(start, end + 1).filter((w) => !w.end).length) : t('words')}
           </span>
           {trimmed && (
             <button

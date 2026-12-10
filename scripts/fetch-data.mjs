@@ -5,6 +5,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+// Quran.com spells a few names without the correct hamza.
+const AR_NAME_FIX = { 14: 'إبراهيم', 76: 'الإنسان', 82: 'الانفطار', 84: 'الانشقاق' };
+
 const API = 'https://api.quran.com/api/v4';
 const FONT_URL = (p) => `https://static.qurancdn.com/fonts/quran/hafs/v2/ttf/p${p}.ttf`;
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -39,7 +42,7 @@ async function fetchChapters() {
   ]);
   return en.chapters.map((c, i) => ({
     id: c.id,
-    ar: c.name_arabic,
+    ar: AR_NAME_FIX[c.id] ?? c.name_arabic,
     en: c.name_simple,
     enMeaning: c.translated_name.name,
     verses: c.verses_count,
