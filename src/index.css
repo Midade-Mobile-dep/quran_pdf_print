@@ -1,0 +1,205 @@
+/* VOICE   everyday, calm and respectful — a household craft tool for families
+   IDEA    a page of the Madinah mushaf brought to the wall: emerald binding, gold illumination, white paper
+   PICTURE the live wall preview, drawn to scale with the real glyphs, across the top of the first screen
+   COLOUR  deep emerald field, white paper, gold accent for actions and ornament; night is the same in dark green
+   TYPE    IBM Plex Sans Arabic + IBM Plex Sans for the UI; KFGQPC mushaf glyphs for the ayat only
+   LAYOUT  laptop: emerald band with title + wall, then steps beside a sticky sheets/download panel;
+           phone: title, wall, steps, with a slim sticky preview on top and a fixed download bar */
+@import 'tailwindcss';
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-emerald: var(--emerald);
+  --color-emerald-deep: var(--emerald-deep);
+  --color-emerald-ink: var(--emerald-ink);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-ui);
+}
+
+:root {
+  color-scheme: light;
+  --font-ui: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --ground: #f3f6f4;
+  --surface: #ffffff;
+  --ink: #0d1f18;
+  --muted: #56675f;
+  --line: #dde5e0;
+  --emerald: #0f6b4a;
+  --emerald-deep: #06402c;
+  --emerald-ink: #0b5c3f;
+  --gold: #d2a94a;
+  --wall: #ece6dc;
+  --wall-fleck: #e2dbcf;
+  --wall-ink: #4a4438;
+  --skirting: #ddd5c8;
+}
+:root[lang='en'] {
+  --font-ui: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --ground: #061611;
+    --surface: #0b2219;
+    --ink: #e8f1ec;
+    --muted: #9bb0a6;
+    --line: #1c3a2e;
+    --emerald: #148a5f;
+    --emerald-deep: #041f16;
+    --emerald-ink: #6fd3a6;
+    --gold: #d9b45a;
+    --wall: #d9d2c6;
+    --wall-fleck: #cec6b8;
+    --wall-ink: #3d382e;
+    --skirting: #c6bdae;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #061611;
+  --surface: #0b2219;
+  --ink: #e8f1ec;
+  --muted: #9bb0a6;
+  --line: #1c3a2e;
+  --emerald: #148a5f;
+  --emerald-deep: #041f16;
+  --emerald-ink: #6fd3a6;
+  --gold: #d9b45a;
+  --wall: #d9d2c6;
+  --wall-fleck: #cec6b8;
+  --wall-ink: #3d382e;
+  --skirting: #c6bdae;
+}
+
+* {
+  min-width: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 16px/1.55 var(--font-ui);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.band {
+  padding-block: clamp(24px, 4vw, 48px);
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 1300px) {
+  .band {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  padding-inline: 12px;
+}
+.field:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.stepper {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.stepper:hover {
+  border-color: var(--emerald);
+}
+.stepper:focus-visible {
+  outline: 2px solid var(--gold);
+}
+
+.range {
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(to left, var(--emerald) var(--pct), var(--line) var(--pct));
+}
+:root[dir='ltr'] .range::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--emerald) var(--pct), var(--line) var(--pct));
+}
+.range::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--line);
+}
+.range::-moz-range-progress {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--emerald);
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--emerald);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+.range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--emerald);
+}
+.range:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.panel-fade {
+  animation: panel-in 0.35s ease-out;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-fade {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}
