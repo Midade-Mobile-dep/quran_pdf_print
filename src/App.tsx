@@ -22,6 +22,8 @@ const DEFAULTS: Settings = {
 const STORE = 'settings-v1';
 const FONT_BYTES = 330_000; // average size of one page font, for the progress bar
 const BRAND = `${import.meta.env.BASE_URL}brand/ayati-mark.png`;
+/** Full logo (printer and numbered pages) for large spots, always on emerald. */
+const BRAND_FULL = `${import.meta.env.BASE_URL}brand/ayati-full.png`;
 
 function loadSettings(): Settings {
   try {
@@ -312,12 +314,15 @@ export default function App() {
         </aside>
       </main>
 
-      <footer className="band mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-2 pt-0 text-[13px] text-muted">
-        <span className="flex items-center gap-2 rounded-xl bg-emerald-deep px-3 py-1.5 text-[15px] font-bold text-white">
-          <img src={BRAND} alt="" className="h-8 w-auto" />
-          {t('appName')}
-        </span>
-        <span className="flex-1">{t('footer')}</span>
+      <footer className="bg-emerald-deep text-white/75">
+        <div className="band mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-8 gap-y-4 text-[14px]">
+          <img src={BRAND_FULL} alt={t('appName')} className="h-36 w-auto" />
+          <div className="grid max-w-[60ch] flex-1 gap-2">
+            <p className="text-[18px] font-semibold text-white">{t('tagline')}</p>
+            <p>{t('respect')}</p>
+            <p className="text-[13px] text-white/60">{t('footer')}</p>
+          </div>
+        </div>
       </footer>
 
       {/* Fixed download bar for phones and tablets */}
@@ -355,18 +360,19 @@ function InfoDialog({ kind, onClose }: { kind: 'done' | 'guide'; onClose: () => 
     <dialog
       ref={ref}
       onClose={onClose}
-      className="m-auto w-[min(92vw,460px)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/50"
+      className="m-auto max-h-[92svh] w-[min(92vw,460px)] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/50"
     >
-      <div className="p-6">
-        <div className={`mb-4 grid size-12 place-items-center rounded-full ${kind === 'done' ? 'bg-emerald text-white' : 'bg-gold text-[#1b1406]'}`}>
-          {kind === 'done' ? (
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <div className="relative grid place-items-center bg-emerald-deep py-5">
+        <img src={BRAND_FULL} alt="" className="h-40 w-auto" />
+        {kind === 'done' && (
+          <span className="absolute bottom-3 end-4 grid size-10 place-items-center rounded-full bg-gold text-[#1b1406]">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
-          ) : (
-            <PrinterIcon />
-          )}
-        </div>
+          </span>
+        )}
+      </div>
+      <div className="p-6 pt-5">
         <h2 className="text-[24px] font-bold tracking-[-0.01em]">{kind === 'done' ? t('doneTitle') : t('guideTitle')}</h2>
         <p className="mt-1 text-muted">{kind === 'done' ? t('doneBody') : t('guideBody')}</p>
         <ol className="mt-4 grid list-decimal gap-2 ps-5 text-[15px] marker:font-semibold marker:text-emerald-ink">
