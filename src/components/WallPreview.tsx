@@ -10,20 +10,24 @@ type Props = {
   rtl: boolean;
   compact?: boolean;
   tight?: boolean; // small screens: less wall around the panel
-  scaleText: string; // e.g. "50 cm"
+  /** dimension labels drawn on the panel, e.g. { w: "112 cm", h: "19 cm" } */
+  dims?: { w: string; h: string };
 };
 
 /** The finished panel on a wall, drawn to true scale. Sheets run right-to-left. */
-export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight, scaleText }: Props) {
+export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight, dims }: Props) {
   const n = layout.sheets.length;
   const panelW = Math.max(layout.panelW, VIS_W);
-  const side = compact ? panelW * 0.04 : tight ? Math.max(60, panelW * 0.05) : Math.max(160, panelW * 0.1);
+  const side = compact ? panelW * 0.04 : tight ? Math.max(90, panelW * 0.08) : Math.max(160, panelW * 0.1);
   const W = Math.max(tight ? 0 : (wallMm ?? 0), panelW + side * 2);
-  const top = compact ? 40 : tight ? Math.max(70, panelW * 0.06) : Math.max(100, VIS_H * 0.45);
-  const bottom = compact ? 40 : tight ? Math.max(130, panelW * 0.12) : Math.max(170, VIS_H * 0.7);
+  const fs = Math.max(18, W / (tight ? 25 : 48)); // dimension label size, in wall millimetres
+  const top = compact ? 40 : Math.max(tight ? 90 : 110, fs * 2.8);
+  const bottom = compact ? 40 : Math.max(tight ? 60 : 110, VIS_H * (tight ? 0.3 : 0.55));
   const H = VIS_H + top + bottom;
   const px = (W - panelW) / 2;
-  const scaleLen = W > 3000 ? 1000 : 500;
+  const sw = Math.max(1.4, W / 900); // dimension line width
+  const gap = fs * 0.9; // distance between the panel and its dimension line
+  const tick = fs * 0.35;
 
   return (
     <svg
@@ -31,7 +35,7 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
       className={compact ? 'block h-full w-full' : 'block h-auto max-h-[400px] w-full'}
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label={label}
+      aria-label={dims ? `${label ?? ''} ${dims.w} × ${dims.h}` : label}
     >
       <defs>
         <pattern id="plaster" width="60" height="60" patternUnits="userSpaceOnUse">
@@ -45,7 +49,6 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
         </clipPath>
       </defs>
       <rect width={W} height={H} fill="url(#plaster)" />
-      {!compact && <rect y={H - 26} width={W} height={26} style={{ fill: 'var(--skirting)' }} />}
       {/* flat shadow under the panel */}
       <rect x={px + 6} y={top + 8} width={panelW} height={VIS_H} fill="#000" opacity={0.08} />
       <g className="panel-fade" key={`${n}-${layout.fontSize.toFixed(2)}`}>
@@ -64,17 +67,71 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
           );
         })}
       </g>
-      {!compact && (
-        <g transform={`translate(${side * 0.35} ${H - 70})`} style={{ fill: 'var(--wall-ink)', stroke: 'var(--wall-ink)' }}>
-          <line x1={0} y1={0} x2={scaleLen} y2={0} strokeWidth={4} />
-          <line x1={0} y1={-12} x2={0} y2={12} strokeWidth={4} />
-          <line x1={scaleLen} y1={-12} x2={scaleLen} y2={12} strokeWidth={4} />
-          <text x={scaleLen / 2} y={-22} textAnchor="middle" fontSize={W / 55} stroke="none" fontWeight={500}>
-            {scaleText}
-          </text>
+      {!compact && dims && (
+        <g style={{ stroke: 'var(--wall-ink)', fill: 'var(--wall-ink)' }} strokeWidth={sw} strokeLinecap="round">
+          {/* width: above the panel */}
+          <DimLine x1={px} y1={top - gap} x2={px + panelW} y2={top - gap} tick={tick} />
+          <line x1={px} y1={top - gap - tick} x2={px} y2={top - 3} strokeOpacity={0.35} />
+          <line x1={px + panelW} y1={top - gap - tick} x2={px + panelW} y2={top - 3} strokeOpacity={0.35} />
+          <DimLabel x={px + panelW / 2} y={top - gap} fs={fs} text={dims.w} />
+          {/* height: beside the panel, on the side where the text starts */}
+          {(() => {
+            const x = rtl ? px + panelW + gap : px - gap;
+            const edge = rtl ? px + panelW + 3 : px - 3;
+            return (
+              <>
+                <DimLine x1={x} y1={top} x2={x} y2={top + VIS_H} tick={tick} />
+                <line x1={edge} y1={top} x2={x + (rtl ? tick : -tick)} y2={top} strokeOpacity={0.35} />
+                <line x1={edge} y1={top + VIS_H} x2={x + (rtl ? tick : -tick)} y2={top + VIS_H} strokeOpacity={0.35} />
+                <DimLabel x={x} y={top + VIS_H / 2} fs={fs * 0.9} text={dims.h} vertical />
+              </>
+            );
+          })()}
         </g>
       )}
     </svg>
+  );
+}
+
+/** A dimension line with end ticks. */
+function DimLine({ x1, y1, x2, y2, tick }: { x1: number; y1: number; x2: number; y2: number; tick: number }) {
+  const horizontal = y1 === y2;
+  return (
+    <>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} />
+      {horizontal ? (
+        <>
+          <line x1={x1} y1={y1 - tick} x2={x1} y2={y1 + tick} />
+          <line x1={x2} y1={y2 - tick} x2={x2} y2={y2 + tick} />
+        </>
+      ) : (
+        <>
+          <line x1={x1 - tick} y1={y1} x2={x1 + tick} y2={y1} />
+          <line x1={x2 - tick} y1={y2} x2={x2 + tick} y2={y2} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** Label sitting on a dimension line, on a patch of wall colour so the line breaks around it. */
+function DimLabel({ x, y, fs, text, vertical }: { x: number; y: number; fs: number; text: string; vertical?: boolean }) {
+  const w = text.length * fs * 0.56 + fs * 0.8;
+  const h = fs * 1.35;
+  return (
+    <g transform={`translate(${x} ${y})${vertical ? ' rotate(-90)' : ''}`}>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: 'var(--wall)', stroke: 'none' }} />
+      <text
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={fs}
+        fontWeight={600}
+        style={{ stroke: 'none', fill: 'var(--wall-ink)' }}
+        className="tabular-nums"
+      >
+        {text}
+      </text>
+    </g>
   );
 }
 

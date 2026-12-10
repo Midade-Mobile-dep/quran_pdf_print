@@ -199,7 +199,7 @@ export default function App() {
           }`}
         >
           <div className="mx-auto h-16 max-w-xl">
-            <WallPreview layout={layout} design={design} label={label} rtl={rtl} compact scaleText="" />
+            <WallPreview layout={layout} design={design} label={label} rtl={rtl} compact />
           </div>
         </div>
       )}
@@ -245,6 +245,7 @@ export default function App() {
         <div ref={heroRef} className="mx-auto mt-5 max-w-[1240px] px-[max(16px,5vw)] min-[1300px]:px-0">
           <div className={`relative rounded-t-2xl ${zoom ? 'overflow-x-auto' : ''}`}>
             <div className={`relative min-h-[180px] w-full overflow-hidden rounded-t-2xl bg-[var(--wall)] ${zoom ? 'min-w-[260%]' : ''}`}>
+              <div aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 bg-[var(--skirting)]" />
               {shown.length > 0 && (
                 <WallPreview
                   layout={layout}
@@ -253,7 +254,7 @@ export default function App() {
                   label={label}
                   rtl={rtl}
                   tight={narrow && !zoom}
-                  scaleText={`${num(50)} ${t('cm')}`}
+                  dims={{ w: `${num(panelCm.w)} ${t('cm')}`, h: `${num(panelCm.h)} ${t('cm')}` }}
                 />
               )}
               {status !== 'ready' && (
