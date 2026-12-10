@@ -18,7 +18,7 @@ type Settings = { sel: Selection; split: SplitSettings; design: Design };
 const DEFAULTS: Settings = {
   // Yunus 10:57, «قد جاءتكم موعظة من ربكم وشفاء لما في الصدور»
   sel: { surah: 10, from: 57, to: 57, wordStart: 2, wordEnd: 10 },
-  split: { kind: 'wall', perSheet: 2, wallCm: 120, sheets: 4, lines: 'auto', orientation: 'auto' },
+  split: { kind: 'wall', perSheet: 2, wallCm: 120, sheets: 4, lines: 'auto', orientation: 'landscape' },
   design: { frame: 'classic', frameColor: '#0f5132', inkColor: '#111111', showRef: true },
 };
 const STORE = 'settings-v3'; // bumped so visitors start on the new default ayah
