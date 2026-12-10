@@ -17,7 +17,7 @@ export function Collections({ sel, onPick, surahs }: { sel: Selection; onPick: (
   return (
     <div>
       <h3 className="mb-3 text-[14px] font-medium text-muted">{t('collections')}</h3>
-      <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist">
+      <div className="-mx-1 -mt-1 mb-2 flex gap-1.5 overflow-x-auto px-1 py-1" role="tablist">
         {COLLECTIONS.map((c) => (
           <button
             key={c.id}
