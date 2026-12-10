@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { MARGIN, type Layout } from '../lib/layout';
 import type { Design } from '../lib/types';
 import { SheetArt } from './SheetArt';
@@ -19,6 +20,10 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
   const n = layout.sheets.length;
   const { paper } = layout;
   const VIS_W = paper.visW, VIS_H = paper.visH;
+  // Play the turn animation for a moment after the orientation changes (not on first render).
+  const turn = useRef<{ o: string; until: number }>({ o: paper.orientation, until: 0 });
+  if (turn.current.o !== paper.orientation) turn.current = { o: paper.orientation, until: performance.now() + 450 };
+  const turning = performance.now() < turn.current.until;
   const panelW = Math.max(layout.panelW, VIS_W);
   const side = compact ? panelW * 0.04 : tight ? Math.max(90, panelW * 0.08) : Math.max(160, panelW * 0.1);
   const W = Math.max(tight ? 0 : (wallMm ?? 0), panelW + side * 2);
@@ -60,6 +65,7 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
           const x = px + (n - 1 - s.index) * VIS_W;
           return (
             <g key={s.index} transform={`translate(${x - MARGIN} ${top - MARGIN})`}>
+              <g className={turning ? 'sheet-turn' : undefined}>
               <g clipPath="url(#vis)">
                 <rect x={MARGIN} y={MARGIN} width={VIS_W} height={VIS_H} fill="#fff" />
                 <SheetArt sheet={s} count={n} paper={paper} design={design} label={label} rtl={rtl} />
@@ -67,6 +73,7 @@ export function WallPreview({ layout, design, wallMm, label, rtl, compact, tight
               {s.index > 0 && (
                 <line x1={MARGIN + VIS_W} y1={MARGIN} x2={MARGIN + VIS_W} y2={MARGIN + VIS_H} stroke="#000" strokeOpacity={0.07} strokeWidth={0.8} />
               )}
+              </g>
             </g>
           );
         })}

@@ -206,7 +206,7 @@ export default function App() {
             <div aria-hidden className="h-full min-w-0 flex-1">
               <WallPreview layout={layout} design={design} label={label} rtl={rtl} compact />
             </div>
-            <OrientationToggle value={split.orientation} onChange={setOrientation} hint={false} />
+            <OrientationToggle value={split.orientation} onChange={setOrientation} compact />
           </div>
         </div>
       )}
@@ -252,12 +252,12 @@ export default function App() {
         <div ref={heroRef} className="mx-auto mt-5 max-w-[1240px] px-[max(16px,5vw)] min-[1300px]:px-0">
           <div className="relative">
           {ready && (
-            <div className="absolute start-3 top-3 z-10">
+            <div className="rounded-t-2xl bg-[var(--wall)] px-3 pt-3 sm:absolute sm:start-3 sm:top-3 sm:z-10 sm:bg-transparent sm:p-0">
               <OrientationToggle value={split.orientation} onChange={setOrientation} layout={layout} />
             </div>
           )}
-          <div className={`relative rounded-t-2xl ${zoom ? 'overflow-x-auto' : ''}`}>
-            <div className={`relative min-h-[180px] w-full overflow-hidden rounded-t-2xl bg-[var(--wall)] pt-14 sm:pt-0 ${zoom ? 'min-w-[260%]' : ''}`}>
+          <div className={`relative sm:rounded-t-2xl ${ready ? '' : 'rounded-t-2xl'} ${zoom ? 'overflow-x-auto' : ''}`}>
+            <div className={`relative min-h-[180px] w-full overflow-hidden bg-[var(--wall)] sm:rounded-t-2xl ${ready ? '' : 'rounded-t-2xl'} ${zoom ? 'min-w-[260%]' : ''}`}>
               <div aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 bg-[var(--skirting)]" />
               {shown.length > 0 && (
                 <WallPreview

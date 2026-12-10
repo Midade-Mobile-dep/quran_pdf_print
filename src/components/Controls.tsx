@@ -76,12 +76,14 @@ function SheetIcon({ o }: { o: Orientation }) {
  * Landscape / portrait switch that sits on the wall preview. When the other orientation
  * gives clearly larger letters, a gold pill offers it (nothing changes on its own).
  */
-export function OrientationToggle({ value, onChange, layout, hint = true }: {
-  value: Orientation; onChange: (o: Orientation) => void; layout?: Layout; hint?: boolean;
+export function OrientationToggle({ value, onChange, layout, compact = false }: {
+  value: Orientation; onChange: (o: Orientation) => void; layout?: Layout;
+  /** icons only and no suggestion, for the slim sticky bar */
+  compact?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const alt = layout?.sheets.length ? layout.alt : undefined;
-  const offer = hint && alt && alt.gain >= PORTRAIT_GAIN ? alt : undefined;
+  const offer = !compact && alt && alt.gain >= PORTRAIT_GAIN ? alt : undefined;
   const pct = (g: number) => numberFmt(i18n.language, Math.round((g - 1) * 100));
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -94,14 +96,15 @@ export function OrientationToggle({ value, onChange, layout, hint = true }: {
               type="button"
               role="radio"
               aria-checked={active}
-              aria-label={t(o)}
-              title={t(o)}
+              title={t(o === 'portrait' ? 'portraitLong' : 'landscapeLong')}
+              aria-label={compact ? t(o) : undefined}
               onClick={() => onChange(o)}
-              className={`grid size-10 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-gold ${
+              className={`inline-flex h-10 items-center gap-1.5 rounded-full text-[14px] ${compact ? 'w-10 justify-center' : 'px-3'} font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-gold ${
                 active ? 'bg-emerald text-white' : 'text-[#2b2b2b] hover:bg-black/5'
               }`}
             >
               <SheetIcon o={o} />
+              {!compact && t(o)}
             </button>
           );
         })}

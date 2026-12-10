@@ -197,8 +197,21 @@ body {
     opacity: 0.35;
   }
 }
+/* a sheet turning a quarter when the paper orientation changes */
+.sheet-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sheet-turn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheet-turn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .panel-fade {
+  .panel-fade,
+  .sheet-turn {
     animation: none;
   }
   * {
