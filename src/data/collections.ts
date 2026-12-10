@@ -63,6 +63,39 @@ export const COLLECTIONS: Collection[] = [
       { sel: { surah: 7, from: 156, to: 156, wordStart: 17, wordEnd: 20 }, ar: 'ورحمتي وسعت كل شيء', en: "My mercy encompasses all things." },
     ],
   },
+  {
+    id: 'ramadan',
+    ar: 'رمضان',
+    en: 'Ramadan',
+    items: [
+      { sel: { surah: 2, from: 185, to: 185, wordStart: 0, wordEnd: 5 }, ar: 'شهر رمضان الذي أنزل فيه القرآن', en: "The month of Ramaḍān [is that] in which was revealed the Qur’ān." },
+      { sel: { surah: 2, from: 183, to: 183 }, ar: 'كتب عليكم الصيام', en: 'O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous.' },
+      { sel: { surah: 2, from: 186, to: 186, wordStart: 0, wordEnd: 5 }, ar: 'وإذا سألك عبادي عني فإني قريب', en: 'And when My servants ask you concerning Me – indeed I am near.' },
+      { sel: { surah: 97, from: 1, to: 5 }, ar: 'سورة القدر', en: 'Surah Al-Qadr' },
+    ],
+  },
+  {
+    id: 'study',
+    ar: 'المذاكرة',
+    en: 'Study',
+    items: [
+      { sel: { surah: 96, from: 1, to: 1 }, ar: 'اقرأ باسم ربك الذي خلق', en: 'Recite in the name of your Lord who created.' },
+      { sel: { surah: 20, from: 25, to: 28, wordStart: 1 }, ar: 'رب اشرح لي صدري', en: 'My Lord, expand for me my breast, and ease for me my task, and untie the knot from my tongue, that they may understand my speech.' },
+      { sel: { surah: 58, from: 11, to: 11, wordStart: 17, wordEnd: 25 }, ar: 'يرفع الله الذين آمنوا منكم والذين أوتوا العلم درجات', en: 'Allāh will raise those who have believed among you and those who were given knowledge, by degrees.' },
+      { sel: { surah: 39, from: 9, to: 9, wordStart: 12, wordEnd: 19 }, ar: 'قل هل يستوي الذين يعلمون والذين لا يعلمون', en: 'Say, "Are those who know equal to those who do not know?"' },
+    ],
+  },
+  {
+    id: 'calm',
+    ar: 'صبر وطمأنينة',
+    en: 'Patience & calm',
+    items: [
+      { sel: { surah: 9, from: 40, to: 40, wordStart: 18, wordEnd: 22 }, ar: 'لا تحزن إن الله معنا', en: 'Do not grieve; indeed Allāh is with us.' },
+      { sel: { surah: 3, from: 173, to: 173, wordStart: 13, wordEnd: 17 }, ar: 'حسبنا الله ونعم الوكيل', en: 'Sufficient for us is Allāh, and [He is] the best Disposer of affairs.' },
+      { sel: { surah: 2, from: 286, to: 286, wordStart: 0, wordEnd: 5 }, ar: 'لا يكلف الله نفسًا إلا وسعها', en: 'Allāh does not charge a soul except [with that within] its capacity.' },
+      { sel: { surah: 21, from: 87, to: 87, wordStart: 14, wordEnd: 23 }, ar: 'لا إله إلا أنت سبحانك إني كنت من الظالمين', en: 'There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.' },
+    ],
+  },
 ];
 
 /** Well-known names people search for, beyond the curated lists. */

@@ -30,7 +30,9 @@ const BRAND_FULL = `${import.meta.env.BASE_URL}brand/ayati-full.png`;
 function loadSettings(): Settings {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) ?? '');
-    return { sel: { ...DEFAULTS.sel, ...s.sel }, split: { ...DEFAULTS.split, ...s.split }, design: { ...DEFAULTS.design, ...s.design } };
+    const design = { ...DEFAULTS.design, ...s.design };
+    if (!(design.frame in FRAME_GEOMETRY)) design.frame = DEFAULTS.design.frame; // a style that no longer exists
+    return { sel: { ...DEFAULTS.sel, ...s.sel }, split: { ...DEFAULTS.split, ...s.split }, design };
   } catch {
     return DEFAULTS;
   }
