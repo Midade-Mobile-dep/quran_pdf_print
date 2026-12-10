@@ -67,8 +67,8 @@ const ar = {
   portrait: 'طولي',
   landscapeLong: 'ورق بالعرض',
   portraitLong: 'ورق بالطول',
-  offerPortrait: 'بالطول: حروف أكبر بنسبة {{p}}٪',
-  offerLandscape: 'بالعرض: حروف أكبر بنسبة {{p}}٪',
+  offerPortrait: 'بالطول: حروف أكبر بنسبة {{p}}%',
+  offerLandscape: 'بالعرض: حروف أكبر بنسبة {{p}}%',
   frame: 'الإطار',
   frameColor: 'لون الإطار',
   inkColor: 'لون الخط',
@@ -84,7 +84,7 @@ const ar = {
   paperValue: 'A4 بالعرض',
   download: 'تحميل PDF للطباعة',
   generating: 'جارٍ تجهيز الملف…',
-  loadingFonts: 'جارٍ تحميل خط المصحف… {{pct}}٪',
+  loadingFonts: 'جارٍ تحميل خط المصحف… {{pct}}%',
   loadError: 'تعذّر تحميل الآية. تأكد من الاتصال وحاول مرة أخرى.',
   retry: 'إعادة المحاولة',
   sheetsPreview: 'الأوراق كما ستُطبع',
@@ -92,7 +92,7 @@ const ar = {
   wall: 'الحائط',
   doneTitle: 'الملف جاهز',
   doneBody: 'تم تحميل ملف PDF. لأفضل نتيجة:',
-  tip1: 'اطبع بالمقاس الفعلي (100٪ / Actual size) وليس "ملاءمة للصفحة"؛ اتجاه الورق محدد في الملف.',
+  tip1: 'اطبع بالمقاس الفعلي (100% / Actual size) وليس "ملاءمة للصفحة"؛ اتجاه الورق محدد في الملف.',
   tip2: 'قُصَّ الهامش الأبيض عند العلامات الرمادية في الأركان.',
   tip3: 'رتّب الأوراق من اليمين لليسار حسب الرقم المكتوب أسفل كل ورقة.',
   respect: 'هذه الأوراق تحتوي على كلام الله عز وجل، نرجو العناية بها، وتعليقها في مكان لائق، وتجنب تعليقها في أماكن قد تتعرض فيها للامتهان.',
@@ -229,6 +229,6 @@ export function applyLang(lang: Lang) {
 applyLang(initial);
 
 export const numberFmt = (lang: string, n: number, digits = 0) =>
-  new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { maximumFractionDigits: digits }).format(n);
+  new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { maximumFractionDigits: digits }).format(n);
 
 export default i18n;

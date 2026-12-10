@@ -84,7 +84,7 @@ export function RangeField({
   );
 }
 
-/** Big − value + counter for small whole numbers; the value reads as a phrase («٤ كلمات»). */
+/** Big − value + counter for small whole numbers; the value reads as a phrase («4 كلمات»). */
 export function Stepper({
   id, label, value, min, max, onChange, text,
 }: { id: string; label: string; value: number; min: number; max: number; onChange: (v: number) => void; text: (n: number) => string }) {

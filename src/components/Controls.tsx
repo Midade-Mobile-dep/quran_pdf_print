@@ -36,7 +36,7 @@ function LinesIcon({ n }: { n: number }) {
   );
 }
 
-/** One line under the controls that says what they produce: «٦ أوراق — في كل ورقة ٤ كلمات في سطرين». */
+/** One line under the controls that says what they produce: «6 أوراق — في كل ورقة 4 كلمات في سطرين». */
 function SplitSummary({ layout }: { layout: Layout }) {
   const { t, i18n } = useTranslation();
   const num = (n: number) => numberFmt(i18n.language, n);
