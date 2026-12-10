@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AyahPicker } from './components/AyahPicker';
 import { Collections } from './components/Collections';
 import { SearchBox } from './components/SearchBox';
-import { DesignControls, SplitControls, toMode, type SplitSettings } from './components/Controls';
+import { DesignControls, OrientationToggle, SplitControls, toMode, type SplitSettings } from './components/Controls';
 import { Step } from './components/ui';
 import { SheetThumb, WallPreview } from './components/WallPreview';
 import { applyLang, numberFmt, type Lang } from './i18n';
@@ -11,7 +11,7 @@ import { FRAME_GEOMETRY } from './lib/frames';
 import { layout as computeLayout } from './lib/layout';
 import { glyphMetrics, loadSurahs, pendingFontPages, prepareGlyphs, selectionWords, trimWords } from './lib/quran';
 import { trackExport } from './lib/stats';
-import type { Design, Selection, Surah, Word } from './lib/types';
+import type { Design, Orientation, Selection, Surah, Word } from './lib/types';
 
 type Settings = { sel: Selection; split: SplitSettings; design: Design };
 
@@ -33,7 +33,7 @@ function loadSettings(): Settings {
     const design = { ...DEFAULTS.design, ...s.design };
     if (!(design.frame in FRAME_GEOMETRY)) design.frame = DEFAULTS.design.frame; // a style that no longer exists
     const split = { ...DEFAULTS.split, ...s.split };
-    if (!['auto', 'landscape', 'portrait'].includes(split.orientation)) split.orientation = DEFAULTS.split.orientation;
+    if (split.orientation !== 'portrait') split.orientation = 'landscape';
     return { sel: { ...DEFAULTS.sel, ...s.sel }, split, design };
   } catch {
     return DEFAULTS;
@@ -155,6 +155,7 @@ export default function App() {
   }, []);
 
   const [zoom, setZoom] = useState(false);
+  const setOrientation = (orientation: Orientation) => setSettings((x) => ({ ...x, split: { ...x.split, orientation } }));
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 640px)').matches);
   useEffect(() => {
     const mq = matchMedia('(max-width: 640px)');
@@ -196,13 +197,16 @@ export default function App() {
       {/* Slim sticky preview for phones */}
       {ready && (
         <div
-          aria-hidden
+          inert={heroVisible}
           className={`fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-emerald-deep px-3 py-2 transition-transform duration-300 lg:hidden ${
             heroVisible ? '-translate-y-full' : 'translate-y-0'
           }`}
         >
-          <div className="mx-auto h-16 max-w-xl">
-            <WallPreview layout={layout} design={design} label={label} rtl={rtl} compact />
+          <div className="mx-auto flex h-16 max-w-xl items-center gap-2">
+            <div aria-hidden className="h-full min-w-0 flex-1">
+              <WallPreview layout={layout} design={design} label={label} rtl={rtl} compact />
+            </div>
+            <OrientationToggle value={split.orientation} onChange={setOrientation} hint={false} />
           </div>
         </div>
       )}
@@ -246,8 +250,14 @@ export default function App() {
           </div>
         </div>
         <div ref={heroRef} className="mx-auto mt-5 max-w-[1240px] px-[max(16px,5vw)] min-[1300px]:px-0">
+          <div className="relative">
+          {ready && (
+            <div className="absolute start-3 top-3 z-10">
+              <OrientationToggle value={split.orientation} onChange={setOrientation} layout={layout} />
+            </div>
+          )}
           <div className={`relative rounded-t-2xl ${zoom ? 'overflow-x-auto' : ''}`}>
-            <div className={`relative min-h-[180px] w-full overflow-hidden rounded-t-2xl bg-[var(--wall)] ${zoom ? 'min-w-[260%]' : ''}`}>
+            <div className={`relative min-h-[180px] w-full overflow-hidden rounded-t-2xl bg-[var(--wall)] pt-14 sm:pt-0 ${zoom ? 'min-w-[260%]' : ''}`}>
               <div aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 bg-[var(--skirting)]" />
               {shown.length > 0 && (
                 <WallPreview
@@ -281,6 +291,7 @@ export default function App() {
               )}
             </div>
           </div>
+          </div>
         </div>
       </header>
 
@@ -294,7 +305,7 @@ export default function App() {
             </div>
           </Step>
           <Step n={num(2)} title={t('step2')}>
-            <SplitControls value={split} layout={ready ? layout : undefined} onChange={(s) => setSettings((x) => ({ ...x, split: s }))} />
+            <SplitControls value={split} onChange={(s) => setSettings((x) => ({ ...x, split: s }))} />
           </Step>
           <Step n={num(3)} title={t('step3')}>
             <DesignControls value={design} paper={layout.paper} onChange={(d) => setSettings((x) => ({ ...x, design: d }))} />

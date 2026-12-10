@@ -11,7 +11,7 @@ export type SplitSettings = {
   wallCm: number;
   sheets: number;
   lines: 'auto' | number;
-  orientation: 'auto' | Orientation;
+  orientation: Orientation;
 };
 
 export function toMode(s: SplitSettings): SplitMode {
@@ -20,7 +20,7 @@ export function toMode(s: SplitSettings): SplitMode {
   return { kind: 'sheets', count: s.sheets };
 }
 
-export function SplitControls({ value, onChange, layout }: { value: SplitSettings; onChange: (v: SplitSettings) => void; layout?: Layout }) {
+export function SplitControls({ value, onChange }: { value: SplitSettings; onChange: (v: SplitSettings) => void }) {
   const { t, i18n } = useTranslation();
   const num = (n: number) => numberFmt(i18n.language, n);
   const set = (p: Partial<SplitSettings>) => onChange({ ...value, ...p });
@@ -46,20 +46,6 @@ export function SplitControls({ value, onChange, layout }: { value: SplitSetting
         <RangeField id="sheets" label={t('sheetCount')} value={value.sheets} min={1} max={24} onChange={(sheets) => set({ sheets })} format={num} />
       )}
       <div>
-        <Label>{t('orientation')}</Label>
-        <Segmented
-          name={t('orientation')}
-          value={value.orientation}
-          onChange={(orientation) => set({ orientation })}
-          options={[
-            { value: 'auto', label: t('auto') },
-            { value: 'landscape', label: <OrientLabel o="landscape" text={t('landscape')} /> },
-            { value: 'portrait', label: <OrientLabel o="portrait" text={t('portrait')} /> },
-          ]}
-        />
-        <OrientHint value={value.orientation} layout={layout} onPick={(orientation) => set({ orientation })} />
-      </div>
-      <div>
         <Label>{t('lines')}</Label>
         <Segmented
           name={t('lines')}
@@ -77,39 +63,59 @@ export function SplitControls({ value, onChange, layout }: { value: SplitSetting
   );
 }
 
-/** Tiny sheet outline next to the orientation name. */
-function OrientLabel({ o, text }: { o: Orientation; text: string }) {
-  const [w, h] = o === 'portrait' ? [11, 15] : [15, 11];
+function SheetIcon({ o }: { o: Orientation }) {
+  const [w, h] = o === 'portrait' ? [12, 16] : [16, 12];
   return (
-    <span className="inline-flex items-center justify-center gap-2">
-      <svg viewBox="0 0 16 16" className="size-4 shrink-0" aria-hidden>
-        <rect x={(16 - w) / 2} y={(16 - h) / 2} width={w} height={h} rx={1.5} fill="none" stroke="currentColor" strokeWidth={1.6} />
-      </svg>
-      {text}
-    </span>
+    <svg viewBox="0 0 20 20" className="size-5" aria-hidden>
+      <rect x={(20 - w) / 2} y={(20 - h) / 2} width={w} height={h} rx={1.5} fill="none" stroke="currentColor" strokeWidth={1.8} />
+    </svg>
   );
 }
 
-/** Explains what auto chose, or suggests the other orientation when it gives clearly larger letters. */
-function OrientHint({ value, layout, onPick }: { value: SplitSettings['orientation']; layout?: Layout; onPick: (o: Orientation) => void }) {
+/**
+ * Landscape / portrait switch that sits on the wall preview. When the other orientation
+ * gives clearly larger letters, a gold pill offers it (nothing changes on its own).
+ */
+export function OrientationToggle({ value, onChange, layout, hint = true }: {
+  value: Orientation; onChange: (o: Orientation) => void; layout?: Layout; hint?: boolean;
+}) {
   const { t, i18n } = useTranslation();
-  if (!layout?.alt || !layout.sheets.length) return null;
+  const alt = layout?.sheets.length ? layout.alt : undefined;
+  const offer = hint && alt && alt.gain >= PORTRAIT_GAIN ? alt : undefined;
   const pct = (g: number) => numberFmt(i18n.language, Math.round((g - 1) * 100));
-  const picked = layout.paper.orientation;
-  const { orientation: other, gain } = layout.alt;
-  if (value === 'auto') {
-    const text = picked === 'portrait' ? t('pickedPortrait', { p: pct(1 / gain) }) : t('pickedLandscape');
-    return <p className="mt-2 text-[13px] text-muted" aria-live="polite">{text}</p>;
-  }
-  if (gain < PORTRAIT_GAIN) return null;
   return (
-    <button
-      type="button"
-      onClick={() => onPick(other)}
-      className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-gold/15 px-3 text-[13px] font-medium text-ink transition-colors hover:bg-gold/25 focus-visible:outline-2 focus-visible:outline-gold"
-    >
-      {t(other === 'portrait' ? 'tryPortrait' : 'tryLandscape', { p: pct(gain) })}
-    </button>
+    <div className="flex flex-wrap items-center gap-2">
+      <div role="radiogroup" aria-label={t('orientation')} className="inline-flex rounded-full bg-white/90 p-1 shadow-sm ring-1 ring-black/10 backdrop-blur-sm">
+        {(['landscape', 'portrait'] as const).map((o) => {
+          const active = o === value;
+          return (
+            <button
+              key={o}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={t(o)}
+              title={t(o)}
+              onClick={() => onChange(o)}
+              className={`grid size-10 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-gold ${
+                active ? 'bg-emerald text-white' : 'text-[#2b2b2b] hover:bg-black/5'
+              }`}
+            >
+              <SheetIcon o={o} />
+            </button>
+          );
+        })}
+      </div>
+      {offer && (
+        <button
+          type="button"
+          onClick={() => onChange(offer.orientation)}
+          className="panel-fade min-h-9 rounded-full bg-gold px-3.5 text-[13px] font-semibold text-[#1b1406] shadow-sm transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
+        >
+          {t(offer.orientation === 'portrait' ? 'offerPortrait' : 'offerLandscape', { p: pct(offer.gain) })}
+        </button>
+      )}
+    </div>
   );
 }
 
