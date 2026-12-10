@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { COLLECTIONS } from '../data/collections';
 import { numberFmt } from '../i18n';
@@ -10,14 +10,29 @@ const same = (a: Selection, b: Selection) =>
 export function Collections({ sel, onPick, surahs }: { sel: Selection; onPick: (s: Selection) => void; surahs: Surah[] }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as 'ar' | 'en';
-  const [tab, setTab] = useState(COLLECTIONS[0].id);
+  // open on the list that holds the current ayah, if any
+  const [tab, setTab] = useState(() => (COLLECTIONS.find((c) => c.items.some((it) => same(it.sel, sel))) ?? COLLECTIONS[0]).id);
   const col = COLLECTIONS.find((c) => c.id === tab)!;
   const num = (n: number) => numberFmt(lang, n);
+
+  // Cards scroll inside a fixed height; fade the bottom edge while more cards are below.
+  const listRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const check = () => {
+    const el = listRef.current;
+    if (el) setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  };
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: 0 });
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [tab]);
 
   return (
     <div>
       <h3 className="mb-3 text-[14px] font-medium text-muted">{t('collections')}</h3>
-      <div className="-mx-1 -mt-1 mb-2 flex gap-1.5 overflow-x-auto px-1 py-1" role="tablist">
+      <div className="-mx-1 -mt-1 mb-2 flex gap-1.5 overflow-x-auto px-1 py-1 sm:flex-wrap sm:overflow-visible" role="tablist">
         {COLLECTIONS.map((c) => (
           <button
             key={c.id}
@@ -33,7 +48,13 @@ export function Collections({ sel, onPick, surahs }: { sel: Selection; onPick: (
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-2">
+      <div
+        ref={listRef}
+        onScroll={check}
+        role="tabpanel"
+        aria-label={col[lang]}
+        className={`-mx-1 grid max-h-[19.5rem] grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] content-start gap-2 overflow-y-auto px-1 py-1 ${more ? 'fade-bottom' : ''}`}
+      >
         {col.items.map((it) => {
           const active = same(it.sel, sel);
           const s = surahs.find((x) => x.id === it.sel.surah);

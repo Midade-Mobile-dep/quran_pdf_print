@@ -197,6 +197,11 @@ body {
     opacity: 0.35;
   }
 }
+/* scroll area with more content below */
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+}
+
 /* a sheet turning a quarter when the paper orientation changes */
 .sheet-turn {
   transform-box: fill-box;
