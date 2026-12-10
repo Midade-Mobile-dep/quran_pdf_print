@@ -4,7 +4,7 @@ services:
       context: .
       args:
         VITE_STATS_URL: ${VITE_STATS_URL:-https://km.midadedev.com/api/set/quran_print/0?plus=1}
-    image: quran-wall-prints
+    image: ayati
     ports:
       - "${PORT:-8080}:80"
     restart: unless-stopped

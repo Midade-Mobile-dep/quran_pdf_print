@@ -3,3 +3,9 @@ dist
 .tmp
 .git
 *.log
+# fonts are downloaded inside the image; sending the local copy only slows the build
+public/fonts
+# design references, not part of the site
+design.jpeg
+icon.jpeg
+icon2.jpeg
