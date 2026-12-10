@@ -35,7 +35,7 @@ export function Segmented<T extends string | number>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`min-h-11 flex-1 rounded-lg px-3 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-gold ${
+            className={`min-h-11 flex-1 rounded-lg px-2 text-[15px] sm:px-3 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-gold ${
               active ? 'bg-emerald text-white shadow-sm' : 'text-ink hover:bg-surface'
             }`}
           >
@@ -79,6 +79,23 @@ export function RangeField({
           style={{ ['--pct' as string]: `${pct}%` }}
         />
         <button type="button" aria-label="+" onClick={() => onChange(clamp(value + step))} className="stepper">+</button>
+      </div>
+    </div>
+  );
+}
+
+/** Big − value + counter for small whole numbers; the value reads as a phrase («٤ كلمات»). */
+export function Stepper({
+  id, label, value, min, max, onChange, text,
+}: { id: string; label: string; value: number; min: number; max: number; onChange: (v: number) => void; text: (n: number) => string }) {
+  const set = (v: number) => onChange(Math.min(max, Math.max(min, v)));
+  return (
+    <div>
+      <div id={id} className="mb-2 text-[14px] font-medium text-muted">{label}</div>
+      <div role="group" aria-labelledby={id} className="flex items-center gap-2 rounded-xl bg-ground p-1 ring-1 ring-line">
+        <button type="button" aria-label="−" disabled={value <= min} onClick={() => set(value - 1)} className="stepper-btn">−</button>
+        <output aria-live="polite" className="flex-1 text-center text-[22px] font-semibold tabular-nums text-emerald-ink">{text(value)}</output>
+        <button type="button" aria-label="+" disabled={value >= max} onClick={() => set(value + 1)} className="stepper-btn">+</button>
       </div>
     </div>
   );

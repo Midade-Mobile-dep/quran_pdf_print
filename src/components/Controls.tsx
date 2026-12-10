@@ -3,7 +3,7 @@ import { numberFmt } from '../i18n';
 import { FRAME_COLORS, FRAME_STYLES, framePrims, INK_COLORS, PAPER } from '../lib/frames';
 import { MARGIN, PORTRAIT_GAIN, type Layout, type Paper } from '../lib/layout';
 import type { Design, FrameStyle, Orientation, SplitMode } from '../lib/types';
-import { Label, RangeField, Segmented, Swatches } from './ui';
+import { Label, RangeField, Segmented, Stepper, Swatches } from './ui';
 
 export type SplitSettings = {
   kind: SplitMode['kind'];
@@ -20,9 +20,43 @@ export function toMode(s: SplitSettings): SplitMode {
   return { kind: 'sheets', count: s.sheets };
 }
 
-export function SplitControls({ value, onChange }: { value: SplitSettings; onChange: (v: SplitSettings) => void }) {
+/** A tiny sheet with n text lines (0 = automatic). */
+function LinesIcon({ n }: { n: number }) {
+  const rows = n === 1 ? [11] : n === 2 ? [8.5, 13.5] : [7, 11, 15];
+  return (
+    <svg viewBox="0 0 28 22" className="h-[22px] w-7" aria-hidden>
+      <rect x={1} y={1} width={26} height={20} rx={2} fill="none" stroke="currentColor" strokeWidth={1.6} />
+      {n === 0 ? (
+        // a sparkle: the best line count is picked for you
+        <path d="M14 4.5c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6Z" fill="currentColor" />
+      ) : (
+        rows.map((y) => <line key={y} x1={6} x2={22} y1={y} y2={y} stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" />)
+      )}
+    </svg>
+  );
+}
+
+/** One line under the controls that says what they produce: «٦ أوراق — في كل ورقة ٤ كلمات في سطرين». */
+function SplitSummary({ layout }: { layout: Layout }) {
   const { t, i18n } = useTranslation();
   const num = (n: number) => numberFmt(i18n.language, n);
+  const plural = (key: string, n: number) => t(key, { count: n }).replace(String(n), num(n));
+  const counts = layout.sheets.map((s) => s.glyphs.filter((g) => !g.word.end).length);
+  if (!counts.length) return null;
+  const lo = Math.min(...counts);
+  const hi = Math.max(...counts);
+  const words = lo === hi ? plural('wordsN', hi) : plural('wordsN', hi).replace(num(hi), t('wordsRange', { a: num(lo), b: num(hi) }));
+  return (
+    <p aria-live="polite" className="rounded-xl bg-emerald/[0.07] px-4 py-3 text-[15px] font-medium leading-relaxed text-emerald-ink">
+      {t('summary', { sheets: plural('sheetsN', layout.sheets.length), words, lines: plural('onLinesN', layout.lines) })}
+    </p>
+  );
+}
+
+export function SplitControls({ value, onChange, layout }: { value: SplitSettings; onChange: (v: SplitSettings) => void; layout?: Layout }) {
+  const { t, i18n } = useTranslation();
+  const num = (n: number) => numberFmt(i18n.language, n);
+  const plural = (key: string, n: number) => t(key, { count: n }).replace(String(n), num(n));
   const set = (p: Partial<SplitSettings>) => onChange({ ...value, ...p });
   return (
     <div className="grid gap-6">
@@ -37,13 +71,13 @@ export function SplitControls({ value, onChange }: { value: SplitSettings; onCha
         ]}
       />
       {value.kind === 'words' && (
-        <RangeField id="perSheet" label={t('perSheet')} value={value.perSheet} min={1} max={12} onChange={(perSheet) => set({ perSheet })} format={num} />
+        <Stepper id="perSheet" label={t('perSheet')} value={value.perSheet} min={1} max={12} onChange={(perSheet) => set({ perSheet })} text={(n) => plural('wordsN', n)} />
       )}
       {value.kind === 'wall' && (
         <RangeField id="wallCm" label={t('wallWidth')} value={value.wallCm} min={30} max={800} step={10} unit={t('cm')} onChange={(wallCm) => set({ wallCm })} format={num} />
       )}
       {value.kind === 'sheets' && (
-        <RangeField id="sheets" label={t('sheetCount')} value={value.sheets} min={1} max={24} onChange={(sheets) => set({ sheets })} format={num} />
+        <Stepper id="sheets" label={t('sheetCount')} value={value.sheets} min={1} max={24} onChange={(sheets) => set({ sheets })} text={(n) => plural('sheetsN', n)} />
       )}
       <div>
         <Label>{t('lines')}</Label>
@@ -51,14 +85,18 @@ export function SplitControls({ value, onChange }: { value: SplitSettings; onCha
           name={t('lines')}
           value={value.lines}
           onChange={(lines) => set({ lines })}
-          options={[
-            { value: 'auto', label: t('auto') },
-            { value: 1, label: num(1) },
-            { value: 2, label: num(2) },
-            { value: 3, label: num(3) },
-          ]}
+          options={(['auto', 1, 2, 3] as const).map((n) => ({
+            value: n,
+            label: (
+              <span className="flex flex-col items-center gap-1 whitespace-nowrap py-1.5 text-[12.5px] leading-tight sm:text-[13px]">
+                <LinesIcon n={n === 'auto' ? 0 : n} />
+                {t(`lineOpts.${n}`)}
+              </span>
+            ),
+          }))}
         />
       </div>
+      {layout && <SplitSummary layout={layout} />}
     </div>
   );
 }

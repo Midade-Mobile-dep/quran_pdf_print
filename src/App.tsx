@@ -305,7 +305,7 @@ export default function App() {
             </div>
           </Step>
           <Step n={num(2)} title={t('step2')}>
-            <SplitControls value={split} onChange={(s) => setSettings((x) => ({ ...x, split: s }))} />
+            <SplitControls value={split} layout={ready ? layout : undefined} onChange={(s) => setSettings((x) => ({ ...x, split: s }))} />
           </Step>
           <Step n={num(3)} title={t('step3')}>
             <DesignControls value={design} paper={layout.paper} onChange={(d) => setSettings((x) => ({ ...x, design: d }))} />
