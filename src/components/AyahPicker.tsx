@@ -47,10 +47,10 @@ export function AyahPicker({ surahs, sel, onChange, words }: Props) {
   };
 
   return (
-    <div className="grid gap-5">
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3">
-        <div>
-          <Label htmlFor="surah">{t('surah')}</Label>
+    <div className="grid gap-3">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="col-span-2">
+          <Label htmlFor="surah">{t('searchAyah')}</Label>
           <select
             id="surah"
             className="field"
@@ -98,14 +98,17 @@ export function AyahPicker({ surahs, sel, onChange, words }: Props) {
         </div>
       </div>
       {verses > MAX_AYAHS && sel.to - sel.from === MAX_AYAHS - 1 && (
-        <p className="-mt-2 text-[13px] text-muted">{t('maxAyahs', { n: num(MAX_AYAHS) })}</p>
+        <p className="text-[13px] text-muted">{t('maxAyahs', { n: num(MAX_AYAHS) })}</p>
       )}
 
-      <div>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[14px] font-medium text-muted">
-            {trimmed && words ? t('partSelected', { count: num(words.slice(start, end + 1).filter((w) => !w.end).length) }) : t('words')}
-          </span>
+      <details className="group rounded-xl ring-1 ring-line open:p-2 [&:not([open])]:px-3" open={trimmed || undefined}>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[14px] font-medium text-ink">
+          <svg viewBox="0 0 20 20" className="size-4 text-muted transition group-open:rotate-90 rtl:-scale-x-100" fill="currentColor" aria-hidden>
+            <path d="M7 4l6 6-6 6z" />
+          </svg>
+          {trimmed && words ? t('partSelected', { count: num(words.slice(start, end + 1).filter((w) => !w.end).length) }) : t('partOfAyah')}
+        </summary>
+        <div className="mb-2 flex flex-wrap items-center justify-end gap-2">
           {trimmed && (
             <button
               type="button"
@@ -142,7 +145,7 @@ export function AyahPicker({ surahs, sel, onChange, words }: Props) {
             : Array.from({ length: 8 }, (_, i) => <span key={i} className="h-11 w-16 animate-pulse rounded-lg bg-line/60" />)}
         </div>
         <p className="mt-2 text-[13px] text-muted">{t('wordsHint')}</p>
-      </div>
+      </details>
     </div>
   );
 }

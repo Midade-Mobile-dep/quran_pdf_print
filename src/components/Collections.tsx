@@ -8,7 +8,7 @@ const same = (a: Selection, b: Selection) =>
   a.surah === b.surah && a.from === b.from && a.to === b.to && a.wordStart === b.wordStart && a.wordEnd === b.wordEnd;
 
 export function Collections({ sel, onPick, surahs }: { sel: Selection; onPick: (s: Selection) => void; surahs: Surah[] }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const lang = i18n.language as 'ar' | 'en';
   const [tab, setTab] = useState(COLLECTIONS[0].id);
   const col = COLLECTIONS.find((c) => c.id === tab)!;
@@ -16,7 +16,6 @@ export function Collections({ sel, onPick, surahs }: { sel: Selection; onPick: (
 
   return (
     <div>
-      <h3 className="mb-3 text-[14px] font-medium text-muted">{t('collections')}</h3>
       <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist">
         {COLLECTIONS.map((c) => (
           <button
@@ -33,7 +32,7 @@ export function Collections({ sel, onPick, surahs }: { sel: Selection; onPick: (
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-2">
         {col.items.map((it) => {
           const active = same(it.sel, sel);
           const s = surahs.find((x) => x.id === it.sel.surah);
