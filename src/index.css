@@ -97,6 +97,9 @@ body {
   padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
   padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
 }
+.band-head {
+  padding-top: clamp(16px, 2.5vw, 28px);
+}
 @media (min-width: 1300px) {
   .band {
     padding-left: 0;

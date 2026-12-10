@@ -212,9 +212,9 @@ export default function App() {
       )}
 
       <header className="bg-emerald-deep text-white">
-        <div className="band mx-auto grid max-w-[1240px] gap-x-8 pb-0 md:grid-cols-[auto_minmax(0,1fr)]">
+        <div className="band band-head mx-auto grid max-w-[1240px] gap-x-6 pb-0 md:grid-cols-[auto_minmax(0,1fr)]">
           {/* full logo anchors the header on tablets and up */}
-          <img src={BRAND_FULL} alt={t('appName')} className="hidden h-[200px] w-auto self-center md:row-span-2 md:block lg:h-[216px]" />
+          <img src={BRAND_FULL} alt={t('appName')} className="hidden h-[148px] w-auto self-center md:row-span-2 md:block lg:h-[160px]" />
           <div className="flex items-center gap-3 pt-1">
             <img src={BRAND} alt="" className="h-12 w-auto md:hidden" />
             <span className="text-[24px] font-bold leading-none md:hidden">{t('appName')}</span>
@@ -235,7 +235,7 @@ export default function App() {
               {t('langSwitch')}
             </button>
           </div>
-          <div className="mt-6 md:mt-2">
+          <div className="mt-5 md:mt-0">
             <h1 className="text-[clamp(32px,5vw,48px)] font-bold leading-[1.1] tracking-[-0.02em]">
               {surah ? (rtl ? `${surah.ar} ${ayahText}` : `${surah.en} ${sel.surah}:${sel.to > sel.from ? `${sel.from}–${sel.to}` : sel.from}`) : t('appName')}
             </h1>
@@ -249,7 +249,7 @@ export default function App() {
             </button>
           </div>
         </div>
-        <div ref={heroRef} className="mx-auto mt-5 max-w-[1240px] px-[max(16px,5vw)] min-[1300px]:px-0">
+        <div ref={heroRef} className="mx-auto mt-4 max-w-[1240px] px-[max(16px,5vw)] min-[1300px]:px-0">
           <div className="relative">
           {ready && (
             <div className="rounded-t-2xl bg-[var(--wall)] px-3 pt-3 sm:absolute sm:start-3 sm:top-3 sm:z-10 sm:bg-transparent sm:p-0">
